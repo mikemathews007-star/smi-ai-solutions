@@ -122,7 +122,12 @@ export default async function ProductPage({
       <PageHeader
         title={data.product.title ?? s.untitled}
         description={data.product.brand ?? undefined}
-        actions={can(ctx, 'sourcing.write') ? <ButtonLink href={`/sourcing/record?product=${id}`}>{s.recordAnother}</ButtonLink> : undefined}
+        actions={
+          <>
+            <ButtonLink href={`/sourcing/products/${id}/market`} variant="secondary">{m.market.open}</ButtonLink>
+            {can(ctx, 'sourcing.write') ? <ButtonLink href={`/sourcing/record?product=${id}`}>{s.recordAnother}</ButtonLink> : null}
+          </>
+        }
       />
 
       <div className="grid gap-6 lg:grid-cols-3">

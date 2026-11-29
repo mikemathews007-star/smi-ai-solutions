@@ -9,6 +9,14 @@ const NOTICES = {
   'business-created': { tone: 'success', pick: (m: Messages) => m.businesses.created },
   'price-recorded': { tone: 'success', pick: (m: Messages) => m.sourcing.priceRecorded },
   'store-added': { tone: 'success', pick: (m: Messages) => m.sourcing.storeAdded },
+  'market-refreshed': { tone: 'success', pick: (m: Messages) => m.market.refreshed },
+  'market-fresh': { tone: 'success', pick: (m: Messages) => m.market.fresh },
+  'market-quota': { tone: 'danger', pick: (m: Messages) => m.market.quotaExceeded },
+  'market-unavailable': { tone: 'danger', pick: (m: Messages) => m.market.notConfigured },
+  'market-no-barcode': { tone: 'danger', pick: (m: Messages) => m.market.noBarcode },
+  'market-failed': { tone: 'danger', pick: (m: Messages) => m.market.fetchFailed },
+  'sale-recorded': { tone: 'success', pick: (m: Messages) => m.market.saleRecorded },
+  'fees-saved': { tone: 'success', pick: (m: Messages) => m.market.feesSaved },
 } as const;
 
 export type NoticeKey = keyof typeof NOTICES;

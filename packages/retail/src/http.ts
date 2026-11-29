@@ -39,6 +39,10 @@ export interface HttpClientOptions {
 export interface RequestOptions {
   operation: string;
   query?: Record<string, string | number | undefined>;
+  /** Extra headers for this request (e.g. marketplace id). Never logged. */
+  headers?: Record<string, string>;
+  /** Per-request log hook (in addition to the client's), e.g. to attribute calls to a business. */
+  log?: (entry: IntegrationLogEntry) => void;
   /** Cache successful responses for this long (GET only). */
   cacheTtlMs?: number;
 }
@@ -85,7 +89,12 @@ export class ResilientHttpClient {
     return this.execute<T>(path, req);
   }
 
-  private async execute<T>(path: string, req: RequestOptions): Promise<Result<T>> {
+  /** POST application/x-www-form-urlencoded (e.g. OAuth token requests). Never cached. */
+  async postForm<T = unknown>(path: string, form: Record<string, string>, req: RequestOptions): Promise<Result<T>> {
+    return this.execute<T>(path, req, { method: 'POST', body: new URLSearchParams(form).toString() });
+  }
+
+  private async execute<T>(path: string, req: RequestOptions, send: { method: 'GET' | 'POST'; body?: string } = { method: 'GET' }): Promise<Result<T>> {
     const { clock } = this.o;
     if (clock.now() < this.openUntil) {
       return fail('circuit_open', `${this.o.provider} is temporarily paused after repeated failures`, {
@@ -110,8 +119,14 @@ export class ResilientHttpClient {
       const timer = setTimeout(() => controller.abort(), this.o.timeoutMs);
       try {
         const res = await this.o.fetchImpl(url, {
-          method: 'GET',
-          headers: { accept: 'application/json', ...(this.o.headers?.() ?? {}) },
+          method: send.method,
+          headers: {
+            accept: 'application/json',
+            ...(send.body !== undefined ? { 'content-type': 'application/x-www-form-urlencoded' } : {}),
+            ...(this.o.headers?.() ?? {}),
+            ...(req.headers ?? {}),
+          },
+          body: send.body,
           signal: controller.signal,
         });
         outcome = { kind: 'response', res };
@@ -185,7 +200,9 @@ export class ResilientHttpClient {
     durationMs: number,
     metadata: IntegrationLogEntry['metadata'] = {},
   ) {
-    this.o.log?.({ provider: this.o.provider, operation: req.operation, result, httpStatus, durationMs, attempt, metadata });
+    const entry = { provider: this.o.provider, operation: req.operation, result, httpStatus, durationMs, attempt, metadata };
+    this.o.log?.(entry);
+    req.log?.(entry);
   }
 }
 

@@ -70,7 +70,7 @@ pnpm install
 pnpm services:up      # Postgres DB + migrations, Supabase Auth, Mailpit, auth gateway; writes apps/web/.env.local
 pnpm dev              # http://localhost:3000   — emails at http://localhost:8025
 pnpm test             # DB (111) + brand + web unit tests
-pnpm test:e2e         # Playwright: 31 scenarios × phone (Pixel 7), small phone (375×667), desktop = 93 tests
+pnpm test:e2e         # Playwright: 35 scenarios × phone (Pixel 7), small phone (375×667), desktop = 105 tests (a test-only eBay stand-in runs alongside)
 SCREENSHOTS=1 pnpm test:e2e e2e/screens.spec.ts   # visual tour → apps/web/test-results/screens/
 ```
 - **Prerequisites:** PostgreSQL 15+ on `localhost:5432`, Docker, Node 20+, pnpm.

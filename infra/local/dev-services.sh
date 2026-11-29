@@ -66,6 +66,8 @@ do \$\$ begin
   end if;
 end \$\$;
 grant anon, authenticated to web_app;
+-- Server-side only: storing marketplace API results in the shared cache.
+grant marketplace_writer to web_app;
 SQL
 
   echo "▸ mailpit"

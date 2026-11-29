@@ -17,6 +17,7 @@ export default async function SettingsLayout({ children }: { children: ReactNode
           { href: '/settings/business', label: m.settings.tabBusiness },
           { href: '/settings/markets', label: m.settings.tabMarkets },
           { href: '/settings/members', label: m.settings.tabMembers },
+          { href: '/settings/fees', label: m.settings.tabFees },
         ]}
       />
       <div className="space-y-6">{children}</div>

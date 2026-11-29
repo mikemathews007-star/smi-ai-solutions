@@ -25,10 +25,27 @@ export default defineConfig({
     },
     { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1366, height: 860 } } },
   ],
-  webServer: {
-    command: `pnpm build && pnpm start -p ${PORT}`,
-    url: `http://localhost:${PORT}/login`,
-    reuseExistingServer: !process.env.CI,
-    timeout: 240_000,
-  },
+  webServer: [
+    {
+      // TEST-ONLY eBay stand-in (responses shaped per eBay's spec, synthetic values).
+      command: 'node e2e/mock-ebay.mjs',
+      url: 'http://127.0.0.1:3199/health',
+      reuseExistingServer: !process.env.CI,
+      timeout: 20_000,
+      ignoreHTTPSErrors: true,
+    },
+    {
+      command: `pnpm build && pnpm start -p ${PORT}`,
+      url: `http://localhost:${PORT}/login`,
+      reuseExistingServer: !process.env.CI,
+      timeout: 240_000,
+      env: {
+        EBAY_CLIENT_ID: 'e2e-client',
+        EBAY_CLIENT_SECRET: 'e2e-secret',
+        EBAY_API_BASE_URL: 'http://127.0.0.1:3199',
+        MARKETPLACE_HASH_KEY: 'e2e-hash-key-0123456789',
+        EBAY_REFRESH_MIN_AGE_MINUTES: '1',
+      },
+    },
+  ],
 });

@@ -66,6 +66,19 @@ export function withAnon<T>(fn: (sql: Sql) => Promise<T>): Promise<T> {
   return inTransaction('anon', null, fn);
 }
 
+/**
+ * A raw server-side connection for code that manages its own transaction and
+ * role (the marketplace cache writer). Never exposed to request input.
+ */
+export async function withServerClient<T>(fn: (client: pg.PoolClient) => Promise<T>): Promise<T> {
+  const client = await pool().connect();
+  try {
+    return await fn(client);
+  } finally {
+    client.release();
+  }
+}
+
 /** Maps PostgreSQL errors to safe, user-facing categories. */
 export function classifyDbError(err: unknown): 'permission' | 'conflict' | 'invalid' | 'unknown' {
   const code = (err as { code?: string } | null)?.code;

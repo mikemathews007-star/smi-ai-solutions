@@ -13,6 +13,9 @@ importers:
       '@platform/brand':
         specifier: workspace:*
         version: link:../../packages/brand
+      '@platform/marketplace':
+        specifier: workspace:*
+        version: link:../../packages/marketplace
       '@platform/retail':
         specifier: workspace:*
         version: link:../../packages/retail
@@ -84,6 +87,31 @@ importers:
         specifier: 8.23.1
         version: 8.23.1
     devDependencies:
+      vitest:
+        specifier: 2.1.9
+        version: 2.1.9(@types/node@22.20.7)(lightningcss@1.33.0)
+
+  packages/marketplace:
+    dependencies:
+      '@platform/retail':
+        specifier: workspace:*
+        version: link:../retail
+      pg:
+        specifier: 8.23.1
+        version: 8.23.1
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@types/node':
+        specifier: 22.20.7
+        version: 22.20.7
+      '@types/pg':
+        specifier: 8.23.1
+        version: 8.23.1
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
       vitest:
         specifier: 2.1.9
         version: 2.1.9(@types/node@22.20.7)(lightningcss@1.33.0)
