@@ -31,3 +31,9 @@
   for = "/assets/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
+
+[[redirects]]
+  from = "/docs/*"
+  to = "/"
+  status = 404
+  force = true
