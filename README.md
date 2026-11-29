@@ -1,3 +1,6 @@
+> **This repository also contains the arbitrage platform** (monorepo: `apps/web`, `packages/*`, `infra/local`).
+> Start with `docs/DEVELOPMENT_PLAN.md` and `docs/architecture/APP.md`. The section below documents the existing marketing site.
+
 # SMI AI Solutions — website
 
 Static site. No build step, no dependencies. Open `index.html` to view it locally.

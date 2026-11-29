@@ -16,6 +16,7 @@ Date: 2026-11-29
 | D4 | **Individuals and businesses from day one.** Individual-friendly UX; multi-tenant organizations, memberships and RBAC built in from the start. Advanced team management comes later. | §5 tenancy schema; §4.5 RBAC; Phase 2 (personal org auto-created, team UI hidden); Phase 6b (team management). |
 | S1 | **Stack evaluated** (`architecture/STACK_EVALUATION.md`): Next.js + TypeScript + Supabase (Postgres, Auth, Storage) + Vercel (web tier) + Stripe. Auth moves from Auth.js to **Supabase Auth**; migrations are **plain SQL** (not Drizzle) so RLS/triggers are reviewed directly; workers stay off Vercel (Postgres-native queue to be evaluated before adding Redis). | Pending approval of the paid plans when needed. |
 | S2 | **Global database implemented and tested** (`architecture/DATABASE.md`, `packages/db`, 8 migrations, 106 tests on PostgreSQL 16). | Schema work from Phases 1–8 is front-loaded; app phases build on it. |
+| S3 | **Application foundation built** (`architecture/APP.md`): Next.js app with Supabase Auth (local: open-source Supabase Auth server + Mailpit), onboarding, dashboard, settings, multi-business. Tested with 72 E2E tests on two phone sizes and desktop. | Covers Phase 2's account/onboarding scope. Scanner, sourcing and eBay remain. |
 | D5–D7 | Open: hosting, launch countries (recommended: US first, then UK/CA), eBay developer account. | Needed by Phases 3 and 8. |
 
 ---

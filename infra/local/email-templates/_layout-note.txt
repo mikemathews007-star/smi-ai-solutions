@@ -1,0 +1,6 @@
+These templates are used by local Supabase Auth and should be copied into the hosted
+project (Dashboard → Authentication → Email Templates, or supabase/config.toml).
+They link to the app's /auth/confirm route with a token hash, which works even when
+the email is opened on a different device or browser than the one that requested it.
+Template variables are Supabase Auth's: {{ .SiteURL }}, {{ .TokenHash }}, {{ .Email }}.
+They intentionally contain no product name, because branding is not final (decision D2).

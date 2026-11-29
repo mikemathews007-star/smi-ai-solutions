@@ -21,3 +21,11 @@ coverage/
 .env
 .env.*
 !.env.example
+
+# Next.js / test output
+.next/
+apps/web/test-results/
+apps/web/playwright-report/
+infra/local/.run/
+*.tsbuildinfo
+next-env.d.ts

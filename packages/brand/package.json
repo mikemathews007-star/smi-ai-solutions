@@ -1,0 +1,10 @@
+{
+  "name": "@platform/brand",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Configurable product branding (name, legal entity, design tokens). Final branding is deferred (decision D2).",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": { "typecheck": "tsc --noEmit", "test": "vitest run" },
+  "devDependencies": { "typescript": "5.9.3", "vitest": "2.1.9" }
+}

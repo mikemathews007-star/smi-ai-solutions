@@ -1,0 +1,47 @@
+@import "tailwindcss";
+
+/* Design tokens. Values come from packages/brand (CSS variables injected in the
+   root layout), so a rebrand never touches component code. */
+@theme inline {
+  --color-background: var(--brand-background);
+  --color-surface: var(--brand-surface);
+  --color-surface-muted: var(--brand-surface-muted);
+  --color-border: var(--brand-border);
+  --color-foreground: var(--brand-foreground);
+  --color-muted: var(--brand-muted);
+  --color-primary: var(--brand-primary);
+  --color-primary-hover: var(--brand-primary-hover);
+  --color-primary-foreground: var(--brand-primary-foreground);
+  --color-primary-subtle: var(--brand-primary-subtle);
+  --color-success: var(--brand-success);
+  --color-success-subtle: var(--brand-success-subtle);
+  --color-warning: var(--brand-warning);
+  --color-warning-subtle: var(--brand-warning-subtle);
+  --color-danger: var(--brand-danger);
+  --color-danger-subtle: var(--brand-danger-subtle);
+  --color-ring: var(--brand-ring);
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  body {
+    @apply min-h-dvh bg-background font-sans text-foreground antialiased;
+  }
+  a {
+    @apply text-primary underline-offset-2 hover:underline;
+  }
+  :focus-visible {
+    outline-color: var(--brand-ring);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

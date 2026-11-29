@@ -43,3 +43,45 @@
   to = "/"
   status = 404
   force = true
+
+[[redirects]]
+  from = "/apps/*"
+  to = "/"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/infra/*"
+  to = "/"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/node_modules/*"
+  to = "/"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/package.json"
+  to = "/"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/pnpm-workspace.yaml"
+  to = "/"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/pnpm-lock.yaml"
+  to = "/"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/tsconfig.base.json"
+  to = "/"
+  status = 404
+  force = true

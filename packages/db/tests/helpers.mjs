@@ -41,10 +41,10 @@ export class Db {
   }
 
   /** Act as a signed-in user (Supabase 'authenticated' role + JWT subject). */
-  async asUser(userId) {
+  async asUser(userId, email) {
     await this.client.query('reset role');
     await this.client.query("select set_config('request.jwt.claims', $1, true)", [
-      JSON.stringify({ sub: userId, role: 'authenticated' }),
+      JSON.stringify({ sub: userId, role: 'authenticated', ...(email ? { email } : {}) }),
     ]);
     await this.client.query('set local role authenticated');
     return this;

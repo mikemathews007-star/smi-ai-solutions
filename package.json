@@ -1,0 +1,17 @@
+{
+  "name": "platform",
+  "private": true,
+  "packageManager": "pnpm@10.28.0",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "services:up": "infra/local/dev-services.sh up",
+    "services:down": "infra/local/dev-services.sh down",
+    "db:migrate": "pnpm --filter @platform/db migrate",
+    "dev": "pnpm --filter @platform/web dev",
+    "build": "pnpm --filter @platform/web build",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "pnpm -r lint",
+    "test": "pnpm -r test",
+    "test:e2e": "pnpm --filter @platform/web test:e2e"
+  }
+}

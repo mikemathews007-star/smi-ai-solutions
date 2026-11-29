@@ -1,6 +1,6 @@
 # Database Design
 
-Status: **implemented and tested** (`packages/db`, migrations 0001–0008, 106 passing tests on PostgreSQL 16).
+Status: **implemented and tested** (`packages/db`, migrations 0001–0009, 111 passing tests on PostgreSQL 16).
 Target: PostgreSQL ≥ 15, compatible with Supabase.
 
 ## 1. Principles
@@ -110,6 +110,14 @@ erDiagram
 | `sales`, `sale_lines` | Orders by channel (marketplace, local, wholesale), destination country, all fee components and refunds. Net proceeds are computed; tax collected is recorded but excluded. Base-currency snapshot. `fees_are_actual` marks fees synced from the marketplace. Lines snapshot COGS and post `sold` movements; deleting a line posts a reversal. |
 | `expenses` | Categorized expenses by local date, with FX snapshot, optionally linked to a purchase or sale |
 | view `sale_profit` | Net proceeds − COGS per sale, flagged when COGS is incomplete. `security_invoker`, so the caller's RLS applies. |
+
+### Onboarding preferences — `0009`
+| Table | Purpose / key rules |
+|---|---|
+| `users.onboarding_completed_at` | Set when onboarding finishes; the app shell requires it |
+| `business_sourcing_countries` | Countries a business buys inventory in (read: `business.read`, write: `business.update`) |
+| `business_marketplaces` | Marketplaces a business sells on; one primary; only **active** marketplaces can be chosen (trigger) |
+| `users` insert policy | Profile email must equal the verified email in the JWT claims, so nobody can create a profile under another address |
 
 ### Platform — `0007`
 | Table | Purpose / key rules |
