@@ -37,3 +37,9 @@
   to = "/"
   status = 404
   force = true
+
+[[redirects]]
+  from = "/packages/*"
+  to = "/"
+  status = 404
+  force = true

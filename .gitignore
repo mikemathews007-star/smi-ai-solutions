@@ -14,3 +14,10 @@ Desktop.ini
 
 # Logs
 *.log
+
+# Node tooling
+node_modules/
+coverage/
+.env
+.env.*
+!.env.example
