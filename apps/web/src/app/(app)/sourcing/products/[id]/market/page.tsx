@@ -70,7 +70,12 @@ export default async function MarketPage({
       <PageHeader
         title={k.title}
         description={data.product.title ?? m.sourcing.untitled}
-        actions={<Link href={`/sourcing/products/${id}`} className="text-sm">{m.common.back}</Link>}
+        actions={
+          <>
+            <Link href={`/calculator?product=${id}`} className="text-sm">{m.calc.openInCalculator}</Link>
+            <Link href={`/sourcing/products/${id}`} className="text-sm">{m.common.back}</Link>
+          </>
+        }
       />
       {notice ? <Alert tone={notice.tone} className="mb-6">{notice.text}</Alert> : null}
 

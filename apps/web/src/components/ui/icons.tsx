@@ -53,3 +53,4 @@ export const AlertIcon = make(['M12 9v4', 'M12 17h.01', 'M10.3 3.9 1.8 18a2 2 0 
 export const InfoIcon = make(['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z', 'M12 11v5', 'M12 8h.01']);
 export const PlusIcon = make(['M12 5v14', 'M5 12h14']);
 export const ClockIcon = make(['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z', 'M12 7v5l3 2']);
+export const CalculatorIcon = make(['M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z', 'M8 7h8', 'M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01']);

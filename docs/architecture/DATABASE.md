@@ -1,6 +1,6 @@
 # Database Design
 
-Status: **implemented and tested** (`packages/db`, migrations 0001–0011, 121 passing tests on PostgreSQL 16).
+Status: **implemented and tested** (`packages/db`, migrations 0001–0012, 123 passing tests on PostgreSQL 16).
 Target: PostgreSQL ≥ 15, compatible with Supabase.
 
 ## 1. Principles
@@ -118,6 +118,9 @@ erDiagram
 | `business_sourcing_countries` | Countries a business buys inventory in (read: `business.read`, write: `business.update`) |
 | `business_marketplaces` | Marketplaces a business sells on; one primary; only **active** marketplaces can be chosen (trigger) |
 | `users` insert policy | Profile email must equal the verified email in the JWT claims, so nobody can create a profile under another address |
+
+### Profit calculations — `0012`
+`profit_calculations`: immutable estimate snapshots (inputs in original currencies, `fx_snapshot`, outputs, calculator version); `kind` constrained to `'estimate'`; see `PROFIT.md`.
 
 ### Marketplace intelligence — `0011`
 See `MARKETPLACES.md`: listing detail (condition id, buying options, seller feedback %, watch/bid counts, match method), richer listing snapshots, `observation_kind` for sold data, `business_fee_profiles`, and the `marketplace_writer` role (writes the shared cache only; no tenant access).

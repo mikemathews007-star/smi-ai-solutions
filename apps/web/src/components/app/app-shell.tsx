@@ -18,6 +18,7 @@ export function AppShell({ ctx, children }: { ctx: OnboardedContext; children: R
   const items: NavItem[] = [
     { label: m.nav.dashboard, icon: 'home', href: '/dashboard' },
     { label: m.nav.sourcing, icon: 'search', href: '/sourcing' },
+    { label: m.nav.calculator, icon: 'calculator', href: '/calculator' },
     { label: m.nav.inventory, icon: 'box' },
     { label: m.nav.sales, icon: 'tag' },
     { label: m.nav.watchlists, icon: 'eye' },

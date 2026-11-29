@@ -17,6 +17,7 @@ const NOTICES = {
   'market-failed': { tone: 'danger', pick: (m: Messages) => m.market.fetchFailed },
   'sale-recorded': { tone: 'success', pick: (m: Messages) => m.market.saleRecorded },
   'fees-saved': { tone: 'success', pick: (m: Messages) => m.market.feesSaved },
+  'calc-deleted': { tone: 'success', pick: (m: Messages) => m.calc.deleted },
 } as const;
 
 export type NoticeKey = keyof typeof NOTICES;

@@ -16,6 +16,9 @@ importers:
       '@platform/marketplace':
         specifier: workspace:*
         version: link:../../packages/marketplace
+      '@platform/profit':
+        specifier: workspace:*
+        version: link:../../packages/profit
       '@platform/retail':
         specifier: workspace:*
         version: link:../../packages/retail
@@ -109,6 +112,15 @@ importers:
       '@types/pg':
         specifier: 8.23.1
         version: 8.23.1
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+      vitest:
+        specifier: 2.1.9
+        version: 2.1.9(@types/node@22.20.7)(lightningcss@1.33.0)
+
+  packages/profit:
+    devDependencies:
       typescript:
         specifier: 5.9.3
         version: 5.9.3

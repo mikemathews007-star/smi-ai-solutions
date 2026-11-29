@@ -94,7 +94,7 @@ export function SelectField({
           <select
             name={id}
             required={required}
-            className={cn(controlClasses, 'h-11 appearance-none pr-9')}
+            className={cn(controlClasses, 'h-11 min-w-0 appearance-none truncate pr-9')}
             {...aria}
             {...select}
           >

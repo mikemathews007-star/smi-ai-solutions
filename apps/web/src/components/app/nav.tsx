@@ -3,9 +3,9 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/components/ui/cn';
-import { BoxIcon, BuildingIcon, EyeIcon, HomeIcon, SearchIcon, SettingsIcon, TagIcon } from '@/components/ui/icons';
+import { BoxIcon, BuildingIcon, CalculatorIcon, EyeIcon, HomeIcon, SearchIcon, SettingsIcon, TagIcon } from '@/components/ui/icons';
 
-const ICONS = { home: HomeIcon, search: SearchIcon, box: BoxIcon, tag: TagIcon, eye: EyeIcon, settings: SettingsIcon, building: BuildingIcon };
+const ICONS = { calculator: CalculatorIcon, home: HomeIcon, search: SearchIcon, box: BoxIcon, tag: TagIcon, eye: EyeIcon, settings: SettingsIcon, building: BuildingIcon };
 export type IconName = keyof typeof ICONS;
 
 export interface NavItem {
