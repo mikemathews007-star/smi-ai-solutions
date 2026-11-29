@@ -7,6 +7,8 @@ const NOTICES = {
   'link-invalid': { tone: 'danger', pick: (m: Messages) => m.auth.linkInvalid },
   'password-updated': { tone: 'success', pick: (m: Messages) => m.auth.passwordUpdated },
   'business-created': { tone: 'success', pick: (m: Messages) => m.businesses.created },
+  'price-recorded': { tone: 'success', pick: (m: Messages) => m.sourcing.priceRecorded },
+  'store-added': { tone: 'success', pick: (m: Messages) => m.sourcing.storeAdded },
 } as const;
 
 export type NoticeKey = keyof typeof NOTICES;

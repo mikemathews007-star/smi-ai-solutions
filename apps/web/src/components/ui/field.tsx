@@ -133,3 +133,13 @@ export function SelectField({
     </Field>
   );
 }
+
+type TextAreaFieldProps = Omit<FieldProps, 'children'> & Omit<import('react').TextareaHTMLAttributes<HTMLTextAreaElement>, 'id'>;
+
+export function TextAreaField({ id, label, hint, errors, required, optionalLabel, className, ...textarea }: TextAreaFieldProps) {
+  return (
+    <Field id={id} label={label} hint={hint} errors={errors} required={required} optionalLabel={optionalLabel} className={className}>
+      {(aria) => <textarea name={id} required={required} rows={3} className={cn(controlClasses, 'py-2.5')} {...aria} {...textarea} />}
+    </Field>
+  );
+}

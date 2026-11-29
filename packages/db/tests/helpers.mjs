@@ -140,7 +140,7 @@ export async function homeDepotId(db) {
 }
 
 export async function createProduct(db, code = '036000291452', title = 'Synthetic test product') {
-  const type = code.length === 13 ? 'EAN_13' : 'UPC_A';
+  const type = code.length === 13 ? 'EAN_13' : code.length === 8 ? 'EAN_8' : 'UPC_A';
   await db.asAdmin();
   const id = await db.val("insert into products (title, created_via) values ($1, 'manual') returning id", [title]);
   await db.q('insert into product_identifiers (product_id, id_type, value, is_primary) values ($1, $2, $3, true)', [id, type, code]);

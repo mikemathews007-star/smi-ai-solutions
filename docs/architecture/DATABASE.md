@@ -1,6 +1,6 @@
 # Database Design
 
-Status: **implemented and tested** (`packages/db`, migrations 0001–0009, 111 passing tests on PostgreSQL 16).
+Status: **implemented and tested** (`packages/db`, migrations 0001–0010, 116 passing tests on PostgreSQL 16).
 Target: PostgreSQL ≥ 15, compatible with Supabase.
 
 ## 1. Principles
@@ -118,6 +118,9 @@ erDiagram
 | `business_sourcing_countries` | Countries a business buys inventory in (read: `business.read`, write: `business.update`) |
 | `business_marketplaces` | Marketplaces a business sells on; one primary; only **active** marketplaces can be chosen (trigger) |
 | `users` insert policy | Profile email must equal the verified email in the JWT claims, so nobody can create a profile under another address |
+
+### Retail integration — `0010`
+See `RETAILERS.md` §4: identifier schemes, `add_product_identifier()`, feed-reported quantities gated by inventory authorization, idempotent feed rows, per-business store numbers.
 
 ### Platform — `0007`
 | Table | Purpose / key rules |

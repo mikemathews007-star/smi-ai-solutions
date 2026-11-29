@@ -32,7 +32,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const notice = resolveNotice((await searchParams).notice, m);
 
   // Real figures only, read under RLS. A new account shows zeros, never samples.
-  const { stats, sourcing, marketplaces } = await withUser(ctx.user, async (sql) => ({
+  const { stats, sourcing, marketplaces, priced } = await withUser(ctx.user, async (sql) => ({
     stats: (await sql.one<Stats>(
       `select
          (select coalesce(sum(quantity_on_hand), 0)::int from inventory_items where business_id = $1 and not is_archived) as "inventoryUnits",
@@ -44,6 +44,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       [biz.businessId, biz.baseCurrency],
     ))!,
     sourcing: (await sql.query<{ code: string }>('select country_code as code from business_sourcing_countries where business_id = $1', [biz.businessId])).map((r) => r.code),
+    priced: (await sql.one<{ n: number }>('select count(*)::int as n from product_prices where business_id = $1', [biz.businessId]))!.n,
     marketplaces: await sql.query<{ name: string }>(
       `select mp.name from business_marketplaces bm join marketplaces mp on mp.id = bm.marketplace_id
        where bm.business_id = $1 order by bm.is_primary desc, mp.name`,
@@ -62,7 +63,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     { label: d.stepBusiness, state: 'done', href: '/settings/business' },
     { label: d.stepMarkets, state: sourcing.length && marketplaces.length ? 'done' : 'todo', href: '/settings/markets' },
     { label: d.stepConnectEbay, state: 'soon' },
-    { label: d.stepFirstProduct, state: 'soon' },
+    { label: d.stepFirstProduct, state: priced > 0 ? 'done' : 'todo', href: '/sourcing/record' },
   ];
 
   return (

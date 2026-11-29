@@ -13,6 +13,9 @@ importers:
       '@platform/brand':
         specifier: workspace:*
         version: link:../../packages/brand
+      '@platform/retail':
+        specifier: workspace:*
+        version: link:../../packages/retail
       '@supabase/ssr':
         specifier: 0.12.7
         version: 0.12.7(@supabase/supabase-js@2.119.2)
@@ -81,6 +84,28 @@ importers:
         specifier: 8.23.1
         version: 8.23.1
     devDependencies:
+      vitest:
+        specifier: 2.1.9
+        version: 2.1.9(@types/node@22.20.7)(lightningcss@1.33.0)
+
+  packages/retail:
+    dependencies:
+      pg:
+        specifier: 8.23.1
+        version: 8.23.1
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@types/node':
+        specifier: 22.20.7
+        version: 22.20.7
+      '@types/pg':
+        specifier: 8.23.1
+        version: 8.23.1
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
       vitest:
         specifier: 2.1.9
         version: 2.1.9(@types/node@22.20.7)(lightningcss@1.33.0)
