@@ -1,6 +1,7 @@
 import { getBrand } from '@platform/brand';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { LegalLinks } from '@/components/app/legal-links';
 import { Monogram } from '@/components/ui/misc';
 import { format, getMessages } from '@/lib/i18n';
 import { requestLocale } from '@/lib/request-locale';
@@ -19,6 +20,7 @@ export default async function AuthLayout({ children }: { children: ReactNode }) 
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-8">{children}</main>
       <footer className="mx-auto w-full max-w-md text-center text-xs text-muted">
         {format(m.footer.rights, { year: new Date().getFullYear(), entity: brand.legalEntity })}
+        <LegalLinks m={m} className="mt-2 justify-center" />
       </footer>
     </div>
   );

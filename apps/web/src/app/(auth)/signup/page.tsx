@@ -21,6 +21,13 @@ export default async function SignupPage() {
       }
     >
       <SignupForm action={signUp} m={m} />
+      <p className="mt-4 text-xs text-muted">
+        {m.legal.agree.split(/(\{terms\}|\{privacy\})/).map((part, i) =>
+          part === '{terms}' ? <Link key={i} href="/legal/terms">{m.legal.terms}</Link>
+          : part === '{privacy}' ? <Link key={i} href="/legal/privacy">{m.legal.privacy}</Link>
+          : part,
+        )}
+      </p>
     </AuthCard>
   );
 }

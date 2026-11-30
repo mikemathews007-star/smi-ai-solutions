@@ -3,6 +3,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { switchBusiness } from '@/app/(app)/actions';
 import { BellIcon } from '@/components/ui/icons';
+import { LegalLinks } from './legal-links';
 import { Monogram } from '@/components/ui/misc';
 import type { OnboardedContext } from '@/lib/context';
 import { initials } from '@/lib/format';
@@ -52,9 +53,10 @@ export function AppShell({ ctx, unread = 0, children }: { ctx: OnboardedContext;
         <nav aria-label={m.nav.mainNavigation} className="flex-1 overflow-y-auto px-3 py-4">
           <NavLinks items={items} soonLabel={m.common.comingSoon} />
         </nav>
-        <p className="border-t border-border px-5 py-3 text-xs text-muted">
-          {format(m.footer.rights, { year: new Date().getFullYear(), entity: brand.legalEntity })}
-        </p>
+        <div className="border-t border-border px-5 py-3 text-xs text-muted">
+          <p>{format(m.footer.rights, { year: new Date().getFullYear(), entity: brand.legalEntity })}</p>
+          <LegalLinks m={m} className="mt-1" />
+        </div>
       </aside>
 
       <div className="flex min-h-dvh flex-col md:pl-64">
