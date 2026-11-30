@@ -1,6 +1,6 @@
 # Database Design
 
-Status: **implemented and tested** (`packages/db`, migrations 0001–0012, 123 passing tests on PostgreSQL 16).
+Status: **implemented and tested** (`packages/db`, migrations 0001–0013, 131 passing tests on PostgreSQL 16).
 Target: PostgreSQL ≥ 15, compatible with Supabase.
 
 ## 1. Principles
@@ -118,6 +118,16 @@ erDiagram
 | `business_sourcing_countries` | Countries a business buys inventory in (read: `business.read`, write: `business.update`) |
 | `business_marketplaces` | Marketplaces a business sells on; one primary; only **active** marketplaces can be chosen (trigger) |
 | `users` insert policy | Profile email must equal the verified email in the JWT claims, so nobody can create a profile under another address |
+
+### Sourcing intelligence — `0013`
+See `SOURCING.md`:
+- **Categories:** `product_categories` (a platform taxonomy) and `products.category_slug`.
+- **Assumptions:** `business_sourcing_defaults`, one row per business.
+- **Discoveries:** `discoveries`. Evidence is copied from the business's own observation by trigger and is immutable; the submitter's identity is hidden by column privileges.
+- **Reports:** `discovery_reports`. A confirmation requires the reporter's own matching observation. Report counts and licensed-feed matches come from `app.discovery_evidence()`.
+- **Alerts:** `price_alerts` (price drop, below target, community discovery), filled by triggers that also write `notifications`. `watchlist_items.include_community` opts in to community alerts.
+- **Market snapshots:** `marketplace_listing_stats.fixed_total_p25_minor` and `fixed_total_count`.
+- **Indexes:** added for country- and feed-scoped queries.
 
 ### Profit calculations — `0012`
 `profit_calculations`: immutable estimate snapshots (inputs in original currencies, `fx_snapshot`, outputs, calculator version); `kind` constrained to `'estimate'`; see `PROFIT.md`.

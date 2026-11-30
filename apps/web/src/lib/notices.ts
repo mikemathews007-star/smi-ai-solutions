@@ -17,6 +17,14 @@ const NOTICES = {
   'market-failed': { tone: 'danger', pick: (m: Messages) => m.market.fetchFailed },
   'sale-recorded': { tone: 'success', pick: (m: Messages) => m.market.saleRecorded },
   'fees-saved': { tone: 'success', pick: (m: Messages) => m.market.feesSaved },
+  'discovery-submitted': { tone: 'success', pick: (m: Messages) => m.intel.submitted },
+  'discovery-reported': { tone: 'success', pick: (m: Messages) => m.intel.reported },
+  'discovery-withdrawn': { tone: 'success', pick: (m: Messages) => m.intel.withdrawn },
+  'report-duplicate': { tone: 'danger', pick: (m: Messages) => m.intel.alreadyReported },
+  'report-failed': { tone: 'danger', pick: (m: Messages) => m.intel.reportFailed },
+  'category-set': { tone: 'success', pick: (m: Messages) => m.intel.categorySet },
+  'watch-removed': { tone: 'success', pick: (m: Messages) => m.watch.removed },
+  'watchlist-deleted': { tone: 'success', pick: (m: Messages) => m.watch.listDeleted },
   'calc-deleted': { tone: 'success', pick: (m: Messages) => m.calc.deleted },
 } as const;
 

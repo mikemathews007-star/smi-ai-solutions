@@ -17,7 +17,7 @@ export function safeNextPath(next: unknown, fallback = '/dashboard'): string {
 }
 
 /** Route classification used by the middleware. */
-export const PROTECTED_PREFIXES = ['/dashboard', '/settings', '/businesses', '/sourcing', '/calculator', '/onboarding', '/reset-password'];
+export const PROTECTED_PREFIXES = ['/dashboard', '/settings', '/businesses', '/sourcing', '/calculator', '/watchlists', '/notifications', '/onboarding', '/reset-password'];
 export const GUEST_ONLY_PATHS = ['/login', '/signup', '/forgot-password'];
 
 export function isProtectedPath(pathname: string): boolean {

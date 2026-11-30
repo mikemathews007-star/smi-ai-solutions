@@ -15,6 +15,7 @@
     "@platform/brand": "workspace:*",
     "@platform/marketplace": "workspace:*",
     "@platform/profit": "workspace:*",
+    "@platform/sourcing": "workspace:*",
     "@platform/retail": "workspace:*",
     "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.119.2",

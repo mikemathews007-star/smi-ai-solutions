@@ -33,6 +33,8 @@ describe('summarizeActive', () => {
     const s = summarizeActive(listings, 37, 'USD');
     expect(s).toMatchObject({ basis: 'active_listings', sampleSize: 3, totalListings: 37, min: 9500n, median: 12999n, max: 13900n, shippingKnownCount: 2, freeShippingCount: 1, auctionCount: 1, watchCountTotal: 12 });
     expect(s.totalMedian).toBe((12999n + 15150n) / 2n);
+    // Fixed-price with known shipping only (the auction has unknown shipping): 12999, 15150 → p25 = 12999.
+    expect(s).toMatchObject({ fixedTotalP25: 12999n, fixedTotalCount: 2 });
   });
 
   it('describes seller competition', () => {

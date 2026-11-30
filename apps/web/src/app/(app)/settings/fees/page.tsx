@@ -1,10 +1,14 @@
 import type { Metadata } from 'next';
+import { AssumptionsForm } from '@/components/forms/intel-forms';
 import { FeeProfileForm } from '@/components/forms/market-forms';
 import { Alert } from '@/components/ui/alert';
 import { Card, CardBody, CardHeader } from '@/components/ui/card';
 import { can, requireOnboarded } from '@/lib/context';
 import { withUser } from '@/lib/db';
 import { getMessages } from '@/lib/i18n';
+import { buildOptions } from '@/lib/options';
+import { getReferenceData } from '@/lib/reference';
+import { saveAssumptions } from '../../sourcing/intel-actions';
 import { saveFeeProfile } from '../../sourcing/market-actions';
 
 export const metadata: Metadata = { title: 'Marketplace fees' };
@@ -32,9 +36,35 @@ export default async function FeesSettingsPage() {
     ),
   );
   const readOnly = !can(ctx, 'business.update');
+  const options = buildOptions(await getReferenceData(), ctx.locale, m);
+  const defaults = await withUser(ctx.user, (sql) =>
+    sql.one<{ currency: string; minor: number; shipping: string; packaging: string; tax: number; maxAge: number }>(
+      `select d.currency_code as currency, c.minor_unit as minor, d.shipping_cost_minor::text as shipping,
+              d.packaging_minor::text as packaging, d.sales_tax_bps as tax, d.max_age_days as "maxAge"
+       from business_sourcing_defaults d join currencies c on c.code = d.currency_code where d.business_id = $1`,
+      [ctx.active.businessId],
+    ),
+  );
   const major = (minor: string | null, unit: number) => (minor === null ? '' : (Number(minor) / 10 ** unit).toFixed(unit));
   return (
     <>
+      <Card id="assumptions">
+        <CardHeader title={m.intel.assumptionsTitle} description={m.intel.assumptionsSubtitle} />
+        <AssumptionsForm
+          action={saveAssumptions}
+          m={m}
+          businessId={ctx.active.businessId}
+          currencies={options.currencies}
+          readOnly={readOnly}
+          initial={{
+            currency: defaults?.currency ?? ctx.active.baseCurrency,
+            shipping: defaults ? major(defaults.shipping, defaults.minor) : '',
+            packaging: defaults ? major(defaults.packaging, defaults.minor) : '',
+            tax: defaults ? pct(defaults.tax) : '',
+            maxAge: String(defaults?.maxAge ?? 7),
+          }}
+        />
+      </Card>
       <Card>
         <CardHeader title={k.feeSettingsTitle} description={k.feeSettingsSubtitle} />
         <CardBody className="space-y-2 text-sm">

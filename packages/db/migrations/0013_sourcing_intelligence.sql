@@ -404,7 +404,8 @@ begin
     where p.product_id = new.product_id and p.retailer_id = new.retailer_id and p.country_code = new.country_code
       and p.currency_code = new.currency_code and p.id <> new.id and p.observed_at <= new.observed_at
       and (p.business_id is null or p.business_id = w.business_id)
-    order by p.observed_at desc limit 1;
+    -- Prices recorded within the same minute share observed_at: fall back to entry order.
+    order by p.observed_at desc, p.created_at desc limit 1;
 
     k := null;
     if w.target_buy_price_minor is not null and w.target_currency = new.currency_code and new.price_minor <= w.target_buy_price_minor then

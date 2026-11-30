@@ -1,0 +1,11 @@
+{
+  "name": "@platform/sourcing",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Sourcing intelligence: verification status, evidence-weighted opportunity ranking and filters. Pure TypeScript; uses only recorded evidence.",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": { "typecheck": "tsc --noEmit", "test": "vitest run" },
+  "dependencies": { "@platform/profit": "workspace:*" },
+  "devDependencies": { "typescript": "5.9.3", "vitest": "2.1.9" }
+}

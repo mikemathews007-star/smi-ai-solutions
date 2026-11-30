@@ -2,6 +2,7 @@ import { getBrand } from '@platform/brand';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { switchBusiness } from '@/app/(app)/actions';
+import { BellIcon } from '@/components/ui/icons';
 import { Monogram } from '@/components/ui/misc';
 import type { OnboardedContext } from '@/lib/context';
 import { initials } from '@/lib/format';
@@ -12,7 +13,7 @@ import { type NavItem, NavLinks } from './nav';
 import { SignOutButton } from './sign-out-button';
 import { UserMenu } from './user-menu';
 
-export function AppShell({ ctx, children }: { ctx: OnboardedContext; children: ReactNode }) {
+export function AppShell({ ctx, unread = 0, children }: { ctx: OnboardedContext; unread?: number; children: ReactNode }) {
   const brand = getBrand();
   const m = getMessages(ctx.locale);
   const items: NavItem[] = [
@@ -21,7 +22,7 @@ export function AppShell({ ctx, children }: { ctx: OnboardedContext; children: R
     { label: m.nav.calculator, icon: 'calculator', href: '/calculator' },
     { label: m.nav.inventory, icon: 'box' },
     { label: m.nav.sales, icon: 'tag' },
-    { label: m.nav.watchlists, icon: 'eye' },
+    { label: m.nav.watchlists, icon: 'eye', href: '/watchlists' },
     { label: m.nav.settings, icon: 'settings', href: '/settings/profile', match: '/settings' },
     { label: m.nav.businesses, icon: 'building', href: '/businesses' },
   ];
@@ -75,7 +76,19 @@ export function AppShell({ ctx, children }: { ctx: OnboardedContext; children: R
             <div className="min-w-0 flex-1 md:hidden">
               <p className="truncate text-sm font-semibold">{ctx.active.name}</p>
             </div>
-            <div className="ml-auto">
+            <div className="ml-auto flex items-center gap-1">
+              <Link
+                href="/notifications"
+                aria-label={unread ? format(m.notifications.openUnread, { count: unread }) : m.notifications.open}
+                className="relative inline-flex size-11 items-center justify-center rounded-full text-muted no-underline hover:bg-surface-muted hover:text-foreground hover:no-underline"
+              >
+                <BellIcon className="size-5" />
+                {unread ? (
+                  <span aria-hidden className="absolute top-1.5 right-1.5 flex min-w-[18px] items-center justify-center rounded-full bg-primary px-1 text-[11px] leading-[18px] font-semibold text-white" data-testid="unread-badge">
+                    {unread > 99 ? '99+' : unread}
+                  </span>
+                ) : null}
+              </Link>
               <UserMenu
                 name={ctx.profile.displayName}
                 email={ctx.user.email}

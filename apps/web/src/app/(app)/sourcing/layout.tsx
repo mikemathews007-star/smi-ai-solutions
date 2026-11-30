@@ -12,6 +12,7 @@ export default async function SourcingLayout({ children }: { children: ReactNode
         label={m.sourcing.title}
         tabs={[
           { href: '/sourcing', label: m.sourcing.title },
+          { href: '/sourcing/opportunities', label: m.intel.tab },
           ...(can(ctx, 'sourcing.write') ? [{ href: '/sourcing/record', label: m.sourcing.recordPrice }] : []),
           { href: '/sourcing/stores', label: m.sourcing.stores },
           { href: '/sourcing/retailers', label: m.sourcing.retailerData },

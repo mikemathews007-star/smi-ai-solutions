@@ -66,14 +66,15 @@ export async function saveActiveSearch(
         `insert into marketplace_listing_stats (product_id, marketplace_id, basis, condition, currency_code, sample_size, seller_count,
            price_min_minor, price_p25_minor, price_median_minor, price_p75_minor, price_max_minor, computed_at, source,
            match_method, total_listings, total_median_minor, shipping_known_count, free_shipping_count, auction_count,
-           top_seller_share_bps, watch_count_total)
-         values ($1, $2, 'active_listings', 'unknown', $3, $4, $5, $6, $7, $8, $9, $10, $11, 'ebay_browse', $12, $13, $14, $15, $16, $17, $18, $19)`,
+           top_seller_share_bps, watch_count_total, fixed_total_p25_minor, fixed_total_count)
+         values ($1, $2, 'active_listings', 'unknown', $3, $4, $5, $6, $7, $8, $9, $10, $11, 'ebay_browse', $12, $13, $14, $15, $16, $17, $18, $19, $20, $21)`,
         [
           tiedProduct, marketplaceId, summary.currency, summary.sampleSize, summary.competition.sellerCount,
           summary.min?.toString() ?? null, summary.p25?.toString() ?? null, summary.median?.toString() ?? null,
           summary.p75?.toString() ?? null, summary.max?.toString() ?? null, result.fetchedAt, result.match.by,
           result.total, summary.totalMedian?.toString() ?? null, summary.shippingKnownCount, summary.freeShippingCount,
           summary.auctionCount, summary.competition.topSellerShareBps, summary.watchCountTotal,
+          summary.fixedTotalP25?.toString() ?? null, summary.fixedTotalCount,
         ],
       );
     }

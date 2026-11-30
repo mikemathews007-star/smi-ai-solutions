@@ -33,6 +33,9 @@ export interface ActiveSummary {
   /** Item + shipping, only over listings whose shipping cost is known. */
   totalMedian: bigint | null;
   shippingKnownCount: number;
+  /** Lower quartile of item + shipping over FIXED-PRICE listings with known shipping (the resale-estimate input). */
+  fixedTotalP25: bigint | null;
+  fixedTotalCount: number;
   freeShippingCount: number;
   auctionCount: number;
   watchCountTotal: number | null;
@@ -63,6 +66,9 @@ export function summarizeActive(
   );
   const prices = sortBig(pool.map((l) => l.priceMinor));
   const totals = pool.filter((l) => l.shipping.costMinor !== null).map((l) => l.priceMinor + l.shipping.costMinor!);
+  const fixedTotals = sortBig(
+    pool.filter((l) => l.buyingOptions.includes('FIXED_PRICE') && l.shipping.costMinor !== null).map((l) => l.priceMinor + l.shipping.costMinor!),
+  );
   const watch = pool.map((l) => l.watchCount).filter((w): w is number => w !== null);
   return {
     basis: 'active_listings',
@@ -77,6 +83,8 @@ export function summarizeActive(
     max: prices.at(-1) ?? null,
     totalMedian: median(totals),
     shippingKnownCount: totals.length,
+    fixedTotalP25: quantile(fixedTotals, 0.25),
+    fixedTotalCount: fixedTotals.length,
     freeShippingCount: pool.filter((l) => l.shipping.type === 'free').length,
     auctionCount: pool.filter((l) => l.buyingOptions.includes('AUCTION')).length,
     watchCountTotal: watch.length ? watch.reduce((a, b) => a + b, 0) : null,

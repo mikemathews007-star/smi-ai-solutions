@@ -1,8 +1,11 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { WatchForm } from '@/components/forms/intel-forms';
+import { controlClasses } from '@/components/ui/field';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
-import { ButtonLink } from '@/components/ui/button';
+import { Button, ButtonLink } from '@/components/ui/button';
 import { Card, CardBody, CardHeader } from '@/components/ui/card';
 import { DetailList, PageHeader } from '@/components/ui/misc';
 import { can, requireOnboarded } from '@/lib/context';
@@ -10,6 +13,10 @@ import { withUser } from '@/lib/db';
 import { formatDateTime, formatMoney } from '@/lib/format';
 import { format, getMessages } from '@/lib/i18n';
 import { resolveNotice } from '@/lib/notices';
+import { buildOptions } from '@/lib/options';
+import { getReferenceData } from '@/lib/reference';
+import { addWatch } from '../../../watchlists/actions';
+import { setCategory } from '../../intel-actions';
 import { authorizationState, identifierLabel, registry } from '@/lib/retail';
 
 export const metadata: Metadata = { title: 'Product' };
@@ -36,6 +43,8 @@ interface Obs {
   provider: string | null;
   recordedBy: string | null;
   notes: string | null;
+  mine: boolean;
+  discoveryId: string | null;
 }
 
 export default async function ProductPage({
@@ -54,7 +63,10 @@ export default async function ProductPage({
   const tz = ctx.active.timezone;
 
   const data = await withUser(ctx.user, async (sql) => {
-    const product = await sql.one<{ title: string | null; brand: string | null }>('select title, brand from products where id = $1', [id]);
+    const product = await sql.one<{ title: string | null; brand: string | null; category: string | null }>(
+      'select title, brand, category_slug as category from products where id = $1',
+      [id],
+    );
     if (!product) return null;
     const identifiers = await sql.query<{ type: string; value: string; scheme: string | null; slug: string | null; country: string | null }>(
       `select pi.id_type as type, pi.value, pi.scheme, r.slug, pi.country_code as country
@@ -68,8 +80,10 @@ export default async function ProductPage({
               p.price_minor::text as "priceMinor", p.regular_price_minor::text as "regularMinor", p.currency_code as currency,
               c.minor_unit as "minorUnit", p.price_type as "priceType", p.stock_status as "stockStatus",
               p.quantity_seen as "quantitySeen", p.quantity_reported as "quantityReported", p.source_type as "sourceType",
-              ia.provider, coalesce(u.display_name, u.email::text) as "recordedBy", p.notes
+              ia.provider, coalesce(u.display_name, u.email::text) as "recordedBy", p.notes,
+              coalesce(p.business_id = $2, false) as mine, d.id as "discoveryId"
        from product_prices p
+       left join discoveries d on d.price_observation_id = p.id
        join retailers r on r.id = p.retailer_id
        join currencies c on c.code = p.currency_code
        left join retail_locations l on l.id = p.retail_location_id
@@ -78,7 +92,7 @@ export default async function ProductPage({
        where p.product_id = $1
        order by p.observed_at desc, p.created_at desc
        limit 500`,
-      [id],
+      [id, ctx.active.businessId],
     );
     const retailers = [...new Set(observations.map((o) => o.retailerSlug).concat(identifiers.map((i) => i.slug).filter(Boolean) as string[]))];
     const auth = new Map<string, Awaited<ReturnType<typeof authorizationState>>>();
@@ -86,7 +100,12 @@ export default async function ProductPage({
       const r = await sql.one<{ id: string }>('select id from retailers where slug = $1', [slug]);
       if (r) auth.set(slug, await authorizationState(sql, r.id));
     }
-    return { product, identifiers, observations, auth };
+    const watchlists = await sql.query<{ value: string; label: string }>(
+      'select id as value, name as label from watchlists where business_id = $1 order by created_at',
+      [ctx.active.businessId],
+    );
+    const categories = await sql.query<{ slug: string }>('select slug from product_categories order by sort_order');
+    return { product, identifiers, observations, auth, watchlists, categories };
   });
   if (!data) notFound();
 
@@ -108,6 +127,10 @@ export default async function ProductPage({
   const lastShelf = data.observations.find((o) => o.sourceType !== 'vendor_feed' && o.sourceType !== 'partner_feed' && (o.stockStatus !== 'unknown' || o.quantitySeen !== null));
   const lastReported = data.observations.find((o) => o.quantityReported !== null || ((o.sourceType === 'vendor_feed' || o.sourceType === 'partner_feed') && o.stockStatus !== 'unknown'));
 
+  const writable = can(ctx, 'sourcing.write');
+  const k = m.intel;
+  const options = buildOptions(await getReferenceData(), ctx.locale, m);
+
   // Live inventory comes only from an adapter with an authorized source.
   const hdAdapter = registry.get('the-home-depot');
   const inventoryNotes = [...data.auth.entries()].map(([slug, auth]) => {
@@ -125,7 +148,7 @@ export default async function ProductPage({
         actions={
           <>
             <ButtonLink href={`/sourcing/products/${id}/market`} variant="secondary">{m.market.open}</ButtonLink>
-            {can(ctx, 'sourcing.write') ? <ButtonLink href={`/sourcing/record?product=${id}`}>{s.recordAnother}</ButtonLink> : null}
+            {writable ? <ButtonLink href={`/sourcing/record?product=${id}`}>{s.recordAnother}</ButtonLink> : null}
           </>
         }
       />
@@ -190,6 +213,54 @@ export default async function ProductPage({
         </Card>
       </div>
 
+      <div className="mt-6 grid gap-6 lg:grid-cols-3">
+        <Card className="lg:col-span-1">
+          <CardHeader title={k.categoryLabel} description={data.product.category ? undefined : k.categoryHint} />
+          <CardBody>
+            {data.product.category ? (
+              <p className="text-sm font-medium">{k.categories[data.product.category as keyof typeof k.categories] ?? data.product.category}</p>
+            ) : writable ? (
+              <form action={setCategory} className="flex flex-col gap-3 sm:flex-row lg:flex-col">
+                <input type="hidden" name="businessId" value={ctx.active.businessId} />
+                <input type="hidden" name="productId" value={id} />
+                <label htmlFor="category" className="sr-only">{k.categoryLabel}</label>
+                <select id="category" name="category" required defaultValue="" className={`${controlClasses} h-11 min-w-0 flex-1`}>
+                  <option value="" disabled>{k.categoryNone}</option>
+                  {data.categories.map((c) => (
+                    <option key={c.slug} value={c.slug}>{k.categories[c.slug as keyof typeof k.categories] ?? c.slug}</option>
+                  ))}
+                </select>
+                <Button type="submit" variant="secondary">{k.saveCategory}</Button>
+              </form>
+            ) : (
+              <p className="text-sm text-muted">{k.categoryNone}</p>
+            )}
+          </CardBody>
+        </Card>
+        <Card className="lg:col-span-2" id="watch">
+          <CardHeader title={m.watch.watchTitle} description={m.watch.watchSubtitle} />
+          {can(ctx, 'watchlists.write') ? (
+            data.watchlists.length ? (
+              <WatchForm
+                action={addWatch}
+                m={m}
+                businessId={ctx.active.businessId}
+                productId={id}
+                watchlists={data.watchlists}
+                currencies={options.currencies}
+                defaultCurrency={data.observations[0]?.currency ?? ctx.active.baseCurrency}
+              />
+            ) : (
+              <CardBody className="text-sm">
+                {m.watch.needList} <Link href="/watchlists">{m.watch.title}</Link>
+              </CardBody>
+            )
+          ) : (
+            <CardBody><p className="text-sm text-muted">{m.common.noPermission}</p></CardBody>
+          )}
+        </Card>
+      </div>
+
       {data.observations.length ? (
         <>
           <Card className="mt-6">
@@ -208,7 +279,14 @@ export default async function ProductPage({
                     <p className="truncate font-medium">{o.store ? `${o.store}${o.storeNumber ? ` #${o.storeNumber}` : ''}` : s.storeOnline}</p>
                     <p className="text-xs text-muted">{`${o.retailer} · ${when(o.observedAt)} · ${source(o)}`}</p>
                   </div>
-                  <span className="font-semibold tabular-nums">{money(o.priceMinor, o)}</span>
+                  <div className="flex shrink-0 flex-col items-end gap-1">
+                    <span className="font-semibold tabular-nums">{money(o.priceMinor, o)}</span>
+                    {o.discoveryId ? (
+                      <Link href={`/sourcing/discoveries/${o.discoveryId}`} className="text-xs">{m.intel.discovery}</Link>
+                    ) : o.mine && writable && (o.sourceType === 'user_submitted' || o.sourceType === 'receipt') ? (
+                      <Link href={`/sourcing/discoveries/new?observation=${o.id}`} className="text-xs">{m.intel.share}</Link>
+                    ) : null}
+                  </div>
                 </li>
               ))}
             </ul>
