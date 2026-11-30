@@ -1,6 +1,11 @@
 // TEST-ONLY stand-in for the eBay API, used by Playwright (see playwright.config.ts).
 // Responses follow eBay's published OpenAPI field names; every value is synthetic.
+import { generateKeyPairSync } from 'node:crypto';
 import http from 'node:http';
+
+// Notification API signing key (TEST ONLY). The private key is exposed on a
+// test-only route so Playwright can sign synthetic account-deletion notifications.
+const notificationKeys = generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
 
 const PORT = Number(process.env.MOCK_EBAY_PORT ?? 3199);
 const listing = (seed, n, price, ship, seller, extra = {}) => ({
@@ -39,12 +44,20 @@ http
     const path = url.pathname;
     res.setHeader('content-type', 'application/json');
     if (path === '/health') return res.end('{"ok":true}');
+    if (path === '/__test/notification-private-key') {
+      return res.end(JSON.stringify({ kid: 'e2e-kid', pem: notificationKeys.privateKey.export({ type: 'pkcs8', format: 'pem' }) }));
+    }
     if (path === '/identity/v1/oauth2/token' && req.method === 'POST') {
       return res.end(JSON.stringify({ access_token: 'E2E-TOKEN', expires_in: 7200, token_type: 'Application Access Token' }));
     }
     if (req.headers.authorization !== 'Bearer E2E-TOKEN') {
       res.statusCode = 401;
       return res.end('{}');
+    }
+    if (path === '/commerce/notification/v1/public_key/e2e-kid') {
+      // eBay returns the PEM on one line.
+      const key = notificationKeys.publicKey.export({ type: 'spki', format: 'pem' }).toString().replace(/\n/g, '');
+      return res.end(JSON.stringify({ algorithm: 'ECDSA', digest: 'SHA1', key }));
     }
     if (path === '/buy/browse/v1/item_summary/search') return res.end(JSON.stringify(search(url.searchParams.get('gtin'))));
     res.statusCode = 403; // e.g. Marketplace Insights: not approved

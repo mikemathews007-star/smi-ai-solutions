@@ -43,7 +43,7 @@ test.describe('profile', () => {
   test('updates preferences, including language used for <html lang>', async ({ page }) => {
     await newOnboardedUser(page, 'profile');
     await page.goto('/settings/profile');
-    await expect(page.getByLabel('Email address')).toBeDisabled();
+    await expect(page.getByLabel('Email address', { exact: true })).toBeDisabled();
     await page.getByLabel('Your name').fill('Morgan Lee');
     await page.getByLabel('Language').selectOption('en-GB');
     await page.getByLabel('Time zone', { exact: true }).selectOption('Europe/London');

@@ -1,5 +1,6 @@
 'use server';
 
+import { allowAction } from '@/lib/rate-limit';
 import { randomBytes, createHash } from 'node:crypto';
 import { revalidatePath } from 'next/cache';
 import { cookies } from 'next/headers';
@@ -33,6 +34,7 @@ const inviteSchema = z.object({ email, role: z.enum(['admin', 'manager', 'member
 export async function inviteMember(_prev: FormState, form: FormData): Promise<FormState> {
   const s = await manager(form);
   if ('error' in s) return { status: 'error', message: s.error };
+  if (!(await allowAction(s.ctx.user, 'member.invite'))) return { status: 'error', message: 'common.rateLimited' };
   const raw = formValues(form);
   const parsed = inviteSchema.safeParse(raw);
   if (!parsed.success) return { status: 'error', fieldErrors: fieldErrors(parsed.error), values: raw };

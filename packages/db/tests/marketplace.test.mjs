@@ -113,3 +113,45 @@ describe('business fee profiles', () => {
       expect(await db.val('select count(*)::int from business_fee_profiles')).toBe(0);
     }));
 });
+
+describe('0018: eBay account deletion and rate limits', () => {
+  it('ebay_forget_user removes that seller’s cached listings, only for marketplace_writer', async () => {
+    await tx(async (db) => {
+      const hash = 'a'.repeat(64);
+      const other = 'b'.repeat(64);
+      await db.asAdmin();
+      await db.allowSynthetic();
+      const product = await db.val("insert into products (title, created_via) values ('x', 'manual') returning id");
+      for (const [id, h] of [['L1', hash], ['L2', hash], ['L3', other]]) {
+        await db.q(
+          `insert into marketplace_listings (marketplace_id, external_listing_id, product_id, currency_code, price_minor, seller_ref_hash,
+             last_seen_at, expires_at, listing_status, match_method, source, is_synthetic)
+           values ('EBAY_US', $1, $2, 'USD', 1000, $3, now(), now() + interval '1 day', 'active', 'gtin', 'ebay_browse', true)`,
+          [id, product, h],
+        );
+      }
+      await db.asUser(await createUser(db, 'mkt'));
+      await db.fails('select * from app.ebay_forget_user($1, $2)', [hash, []], /permission denied/);
+      await db.asAdmin();
+      await db.q('set local role marketplace_writer');
+      expect(await db.one('select * from app.ebay_forget_user($1, $2)', [hash, ['someone']])).toEqual({ listings_removed: 2, connections_removed: 0 });
+      await db.asAdmin();
+      expect(await db.val("select count(*)::int from marketplace_listings where external_listing_id in ('L1','L2','L3')")).toBe(1);
+    });
+  });
+
+  it('rate limits count per user and window', async () => {
+    await tx(async (db) => {
+      const a = await createUser(db, 'rl-a');
+      const b = await createUser(db, 'rl-b');
+      await db.asUser(a);
+      const hits = [];
+      for (let i = 0; i < 4; i++) hits.push(await db.val("select public.hit_rate_limit('test.action', 3, 3600)"));
+      expect(hits).toEqual([true, true, true, false]);
+      await db.asUser(b);
+      expect(await db.val("select public.hit_rate_limit('test.action', 3, 3600)")).toBe(true);
+      await db.asAnon();
+      await db.fails("select public.hit_rate_limit('test.action', 3, 3600)", [], /permission denied/);
+    });
+  });
+});

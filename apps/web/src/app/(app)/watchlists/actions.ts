@@ -1,5 +1,6 @@
 'use server';
 
+import { allowAction } from '@/lib/rate-limit';
 import { decimalToMinor } from '@platform/retail';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
@@ -22,6 +23,7 @@ const listSchema = z.object({ name: z.string().trim().min(1, 'intel.errors.watch
 export async function createWatchlist(_prev: FormState, form: FormData): Promise<FormState> {
   const s = await activeContext(form, 'watchlists.write');
   if ('error' in s) return { status: 'error', message: s.error };
+  if (!(await allowAction(s.ctx.user, 'watch.add'))) return { status: 'error', message: 'common.rateLimited' };
   const raw = formValues(form);
   const parsed = listSchema.safeParse(raw);
   if (!parsed.success) return { status: 'error', fieldErrors: fieldErrors(parsed.error), values: raw };
@@ -49,6 +51,7 @@ const watchSchema = z.object({
 export async function addWatch(_prev: FormState, form: FormData): Promise<FormState> {
   const s = await activeContext(form, 'watchlists.write');
   if ('error' in s) return { status: 'error', message: s.error };
+  if (!(await allowAction(s.ctx.user, 'watch.add'))) return { status: 'error', message: 'common.rateLimited' };
   const raw = formValues(form);
   const parsed = watchSchema.safeParse(raw);
   if (!parsed.success) return { status: 'error', fieldErrors: fieldErrors(parsed.error), values: raw };

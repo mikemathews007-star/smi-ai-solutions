@@ -1,5 +1,6 @@
 'use server';
 
+import { allowAction } from '@/lib/rate-limit';
 import { CalcError, calculate, formatDecimal, sensitivity } from '@platform/profit';
 import { redirect } from 'next/navigation';
 import { calcFormSchema, toCalcInput } from '@/lib/calculator-form';
@@ -17,6 +18,7 @@ export async function saveCalculation(_prev: FormState, form: FormData): Promise
   const ctx = await getAppContext();
   if (!ctx.active || String(form.get('businessId')) !== ctx.active.businessId) return { status: 'error', message: 'settings.staleBusiness' };
   if (!can(ctx, 'sourcing.write')) return { status: 'error', message: 'common.noPermission' };
+  if (!(await allowAction(ctx.user, 'calc.save'))) return { status: 'error', message: 'common.rateLimited' };
 
   let raw: unknown;
   try {

@@ -4,6 +4,7 @@ import type { Messages } from '@/lib/i18n';
 // crafted link cannot inject arbitrary messages into the page.
 const NOTICES = {
   'account-deleted': { tone: 'success', pick: (m: Messages) => m.account.deleted },
+  'rate-limited': { tone: 'danger', pick: (m: Messages) => m.common.rateLimited },
   'signed-out': { tone: 'success', pick: (m: Messages) => m.auth.signedOut },
   'link-invalid': { tone: 'danger', pick: (m: Messages) => m.auth.linkInvalid },
   'password-updated': { tone: 'success', pick: (m: Messages) => m.auth.passwordUpdated },

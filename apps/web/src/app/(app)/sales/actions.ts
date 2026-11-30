@@ -1,5 +1,6 @@
 'use server';
 
+import { allowAction } from '@/lib/rate-limit';
 import { decimalToMinor } from '@platform/retail';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
@@ -27,6 +28,7 @@ export async function recordSale(_prev: FormState, form: FormData): Promise<Form
   const s = await activeContext(form);
   if ('error' in s) return { status: 'error', message: s.error };
   const { ctx, active } = s;
+  if (!(await allowAction(ctx.user, 'sale.record'))) return { status: 'error', message: 'common.rateLimited' };
   const raw = formValues(form);
   const parsed = saleSchema.safeParse(raw);
   if (!parsed.success) return { status: 'error', fieldErrors: fieldErrors(parsed.error), values: raw };

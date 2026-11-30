@@ -48,7 +48,7 @@ describe('row-level security coverage', () => {
         'sourcing_opportunities', 'watchlists', 'watchlist_items', 'inventory_items', 'inventory_movements',
         'purchases', 'purchase_lines', 'sales', 'sale_lines', 'expenses', 'subscriptions', 'notifications',
         'integration_logs', 'locales', 'fx_rates', 'addresses', 'marketplaces',
-        'business_sourcing_countries', 'business_marketplaces', 'business_fee_profiles', 'profit_calculations', 'discoveries', 'discovery_reports', 'billing_invoices', 'price_alerts', 'business_sourcing_defaults', 'product_categories',
+        'business_sourcing_countries', 'business_marketplaces', 'business_fee_profiles', 'profit_calculations', 'discoveries', 'discovery_reports', 'billing_invoices', 'ebay_account_deletions', 'price_alerts', 'business_sourcing_defaults', 'product_categories',
       ]) {
         expect(tables, t).toContain(t);
       }

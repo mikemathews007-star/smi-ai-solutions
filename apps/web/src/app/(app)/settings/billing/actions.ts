@@ -1,5 +1,6 @@
 'use server';
 
+import { allowAction } from '@/lib/rate-limit';
 import { type Interval, downgradeViolations, priceSellable, selectPrice, simulate, trialEligible, changeKind } from '@platform/billing';
 import { StripeBilling, createStripeClient } from '@platform/billing/stripe';
 import { revalidatePath } from 'next/cache';
@@ -28,6 +29,7 @@ export async function choosePlan(form: FormData): Promise<void> {
   const { ctx, active } = await owner(form);
   const { mode } = billingMode();
   if (mode === 'disabled') back('billing-unavailable');
+  if (!(await allowAction(ctx.user, 'billing.change'))) back('rate-limited');
   const planCode = String(form.get('plan') ?? '');
   const interval = (form.get('interval') === 'year' ? 'year' : 'month') as Interval;
   const wantsTrial = form.get('trial') === '1';

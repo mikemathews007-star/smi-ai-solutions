@@ -1,5 +1,6 @@
 'use server';
 
+import { allowAction } from '@/lib/rate-limit';
 import { decimalToMinor, recognizeGtin } from '@platform/retail';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
@@ -72,6 +73,7 @@ export async function recordPurchase(_prev: FormState, form: FormData): Promise<
   const s = await activeContext(form, ['purchases.write', 'inventory.write']);
   if ('error' in s) return { status: 'error', message: s.error };
   const { ctx, active } = s;
+  if (!(await allowAction(ctx.user, 'purchase.record'))) return { status: 'error', message: 'common.rateLimited' };
   const raw = formValues(form, ['line.productId', 'line.code', 'line.name', 'line.quantity', 'line.unitCost', 'line.condition', 'line.storage']);
   const parsed = purchaseSchema.safeParse(raw);
   const rows = readLines((k) => form.getAll(k).map(String));

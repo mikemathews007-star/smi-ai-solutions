@@ -69,16 +69,26 @@ export class EbayAdapter implements MarketplaceAdapter {
   readonly descriptor: MarketplaceDescriptor = { platform: 'ebay', name: 'eBay', sites: EBAY_SITES };
   private readonly http: ResilientHttpClient | null;
   private readonly token: EbayAppToken | null;
+  /** API host in use (production, sandbox or a test override). */
+  readonly apiBaseUrl: string;
 
   constructor(private readonly o: EbayAdapterOptions) {
     const configured = Boolean(o.clientId && o.clientSecret);
     const baseUrl = o.baseUrl ?? (o.environment === 'sandbox' ? 'https://api.sandbox.ebay.com' : 'https://api.ebay.com');
+    this.apiBaseUrl = baseUrl;
     // Default application quota is 5,000 calls/day; spread it, with a small burst.
     const limiter = o.limiter ?? new TokenBucketLimiter({ requests: 5000, intervalMs: 24 * 3600 * 1000, burst: 20 });
     this.http = configured
       ? new ResilientHttpClient({ provider: 'ebay', baseUrl, limiter, cache: o.cache, maxWaitMs: 5000 })
       : null;
     this.token = configured && this.http ? new EbayAppToken(this.http, o.clientId!, o.clientSecret!) : null;
+  }
+
+  /** Application access token (client credentials), or null when not configured or unavailable. */
+  async appToken(): Promise<string | null> {
+    if (!this.token) return null;
+    const t = await this.token.get([EBAY_BASE_SCOPE]);
+    return t.ok ? t.value : null;
   }
 
   get configured(): boolean {

@@ -1,5 +1,6 @@
 'use server';
 
+import { allowAction } from '@/lib/rate-limit';
 import { decimalToMinor } from '@platform/retail';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
@@ -79,6 +80,7 @@ const discoverySchema = z.object({
 export async function submitDiscovery(_prev: FormState, form: FormData): Promise<FormState> {
   const s = await activeContext(form, 'sourcing.write');
   if ('error' in s) return { status: 'error', message: s.error };
+  if (!(await allowAction(s.ctx.user, 'discovery.submit'))) return { status: 'error', message: 'common.rateLimited' };
   const raw = formValues(form);
   const parsed = discoverySchema.safeParse(raw);
   if (!parsed.success) return { status: 'error', fieldErrors: fieldErrors(parsed.error), values: raw };
@@ -130,6 +132,7 @@ export async function reportDiscovery(form: FormData): Promise<void> {
   const s = await activeContext(form, 'sourcing.write');
   if ('error' in s) back('report-failed');
   const { ctx, active } = s as Exclude<typeof s, { error: string }>;
+  if (!(await allowAction(ctx.user, 'discovery.report'))) back('rate-limited');
   const obs = String(form.get('observationId') ?? '');
   let result = 'reported';
   try {

@@ -1,5 +1,6 @@
 'use server';
 
+import { allowAction } from '@/lib/rate-limit';
 import { decimalToMinor, recognizeGtin } from '@platform/retail';
 import { redirect } from 'next/navigation';
 import { can, getAppContext } from '@/lib/context';
@@ -28,6 +29,7 @@ export async function recordPrice(_prev: FormState, form: FormData): Promise<For
   const s = await sourcingContext(form);
   if ('error' in s) return s.error!;
   const { ctx, active } = s;
+  if (!(await allowAction(ctx.user, 'price.record'))) return { status: 'error', message: 'common.rateLimited' };
   const raw = formValues(form);
   const parsed = recordPriceSchema.safeParse(raw);
   if (!parsed.success) return { status: 'error', fieldErrors: fieldErrors(parsed.error), values: raw };
@@ -126,6 +128,7 @@ export async function addStore(_prev: FormState, form: FormData): Promise<FormSt
   const s = await sourcingContext(form);
   if ('error' in s) return s.error!;
   const { ctx, active } = s;
+  if (!(await allowAction(ctx.user, 'store.add'))) return { status: 'error', message: 'common.rateLimited' };
   const raw = formValues(form);
   const parsed = addStoreSchema.safeParse(raw);
   if (!parsed.success) return { status: 'error', fieldErrors: fieldErrors(parsed.error), values: raw };

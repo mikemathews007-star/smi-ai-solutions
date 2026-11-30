@@ -1,5 +1,6 @@
 import { buildAccountExport } from '@/lib/account-export';
 import { getAuthUser } from '@/lib/auth';
+import { allowAction } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -8,6 +9,7 @@ export const dynamic = 'force-dynamic';
 export async function GET(): Promise<Response> {
   const user = await getAuthUser();
   if (!user) return new Response('authentication required', { status: 401 });
+  if (!(await allowAction(user, 'account.export'))) return new Response('too many requests', { status: 429, headers: { 'retry-after': '3600' } });
   const data = await buildAccountExport(user);
   const body = JSON.stringify(data, (_k, v) => (typeof v === 'bigint' ? v.toString() : v), 2);
   return new Response(body, {

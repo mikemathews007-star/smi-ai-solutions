@@ -16,6 +16,7 @@ export const en = {
     showPassword: 'Show password',
     hidePassword: 'Hide password',
     loading: 'Working…',
+    rateLimited: 'You’re doing that too often. Please wait a little and try again.',
     selectPlaceholder: 'Select…',
   },
   validation: {

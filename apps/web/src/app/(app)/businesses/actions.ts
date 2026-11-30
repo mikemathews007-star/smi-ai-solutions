@@ -1,5 +1,6 @@
 'use server';
 
+import { allowAction } from '@/lib/rate-limit';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { requireAuthUser } from '@/lib/auth';
@@ -16,6 +17,7 @@ const createSchema = businessSchema.extend(marketsSchema.shape);
 /** Any signed-in user may create a business; they become its owner (DB trigger). */
 export async function createBusiness(_prev: FormState, form: FormData): Promise<FormState> {
   const user = await requireAuthUser();
+  if (!(await allowAction(user, 'business.create'))) return { status: 'error', message: 'common.rateLimited' };
   const raw = formValues(form, ['sourcingCountries', 'marketplaces']);
   const parsed = createSchema.safeParse(raw);
   if (!parsed.success) return { status: 'error', fieldErrors: fieldErrors(parsed.error), values: raw };

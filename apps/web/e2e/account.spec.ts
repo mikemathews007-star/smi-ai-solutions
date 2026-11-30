@@ -65,7 +65,7 @@ test.describe('your data (privacy rights)', () => {
     await page.getByRole('link', { name: 'Terms', exact: true }).first().click();
     await expect(page.getByRole('heading', { name: 'Terms of service' })).toBeVisible();
     await expect(page.getByRole('note')).toContainText('DRAFT — pending legal review');
-    for (const [path, heading] of [['/legal/privacy', 'Privacy notice'], ['/legal/cookies', 'Cookie notice']]) {
+    for (const [path, heading] of [['/legal/privacy', 'Privacy notice'], ['/legal/cookies', 'Cookie notice']] as const) {
       await page.goto(path);
       await expect(page.getByRole('heading', { name: heading })).toBeVisible();
       await expectNoHorizontalScroll(page);

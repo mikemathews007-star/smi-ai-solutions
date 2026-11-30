@@ -19,6 +19,7 @@ export const de: Messages = {
     showPassword: 'Passwort anzeigen',
     hidePassword: 'Passwort verbergen',
     loading: 'Wird bearbeitet …',
+    rateLimited: 'Sie führen diese Aktion zu häufig aus. Bitte warten Sie kurz und versuchen Sie es erneut.',
     selectPlaceholder: 'Auswählen …',
   },
   validation: {

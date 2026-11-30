@@ -15,6 +15,9 @@ const schema = z.object({
   EBAY_API_BASE_URL: z.url().optional(),
   EBAY_DAILY_CALLS_PER_BUSINESS: z.coerce.number().int().positive().default(200),
   EBAY_REFRESH_MIN_AGE_MINUTES: z.coerce.number().int().nonnegative().default(360),
+  /** eBay Marketplace Account Deletion: token and the exact endpoint URL registered with eBay. */
+  EBAY_VERIFICATION_TOKEN: z.string().regex(/^[A-Za-z0-9_-]{32,80}$/).optional(),
+  EBAY_DELETION_ENDPOINT_URL: z.url().optional(),
   /** Key for hashing marketplace seller ids (required when eBay is configured). */
   MARKETPLACE_HASH_KEY: z.string().min(16).optional(),
 });

@@ -1,0 +1,86 @@
+# Continuous integration for the platform monorepo.
+# Runs type checks, unit tests, database tests (real PostgreSQL 16), a dependency
+# audit and the Playwright end-to-end suite (local Supabase Auth, Mailpit and a
+# TEST-ONLY eBay mock — no external services, no secrets, no paid APIs).
+name: CI
+
+on:
+  push:
+    branches: [main, 'claude/**']
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Types, unit and database tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TEST_ADMIN_DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Type check
+        run: pnpm -r typecheck
+      - name: Unit tests
+        run: |
+          for p in brand profit retail marketplace sourcing billing; do pnpm --filter "@platform/$p" test; done
+          pnpm --filter @platform/web test
+      - name: Database tests (RLS, integrity, migrations)
+        run: pnpm --filter @platform/db test
+      - name: Dependency audit
+        run: pnpm audit --prod
+
+  e2e:
+    name: End-to-end (Playwright, 3 screen sizes)
+    runs-on: ubuntu-24.04
+    needs: checks
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Local services (database, Supabase Auth, Mailpit, plan catalogue)
+        run: bash infra/local/dev-services.sh up
+      - name: Install Chromium
+        run: pnpm --filter @platform/web exec playwright install --with-deps chromium
+      - name: End-to-end tests
+        run: pnpm --filter @platform/web test:e2e
+      - name: Upload failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-results
+          path: apps/web/test-results
+          retention-days: 7
