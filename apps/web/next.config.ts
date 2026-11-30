@@ -17,7 +17,7 @@ const securityHeaders = [
 const config: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
-  transpilePackages: ['@platform/brand', '@platform/retail', '@platform/marketplace', '@platform/profit', '@platform/sourcing'],
+  transpilePackages: ['@platform/brand', '@platform/retail', '@platform/marketplace', '@platform/profit', '@platform/sourcing', '@platform/billing'],
   serverExternalPackages: ['pg'],
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];

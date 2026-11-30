@@ -5,7 +5,7 @@ import { redirect } from 'next/navigation';
 import { requireAuthUser } from '@/lib/auth';
 import { ACTIVE_BUSINESS_COOKIE } from '@/lib/context';
 import { activeBusinessCookie } from '@/lib/cookies';
-import { classifyDbError, withUser } from '@/lib/db';
+import { classifyDbError, dbErrorKey, withUser } from '@/lib/db';
 import { saveMarkets } from '@/lib/markets';
 import { referenceSets } from '@/lib/options';
 import { getReferenceData } from '@/lib/reference';
@@ -50,7 +50,7 @@ export async function completeOnboarding(_prev: FormState, form: FormData): Prom
   } catch (err) {
     console.error('onboarding failed', err);
     const kind = classifyDbError(err);
-    return { status: 'error', message: kind === 'permission' ? 'common.noPermission' : 'common.unknownError', values: raw };
+    return { status: 'error', message: dbErrorKey(kind), values: raw };
   }
 
   if (result !== null) (await cookies()).set(ACTIVE_BUSINESS_COOKIE, result, activeBusinessCookie());

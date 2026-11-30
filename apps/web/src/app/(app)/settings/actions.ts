@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { requireAuthUser } from '@/lib/auth';
 import { can, getAppContext } from '@/lib/context';
-import { classifyDbError, withUser } from '@/lib/db';
+import { classifyDbError, dbErrorKey, withUser } from '@/lib/db';
 import { saveMarkets } from '@/lib/markets';
 import { referenceSets } from '@/lib/options';
 import { getReferenceData } from '@/lib/reference';
@@ -22,7 +22,7 @@ import {
 function failure(err: unknown, values?: Record<string, unknown>): FormState {
   const kind = classifyDbError(err);
   if (kind === 'unknown') console.error('settings update failed', err);
-  return { status: 'error', message: kind === 'permission' ? 'common.noPermission' : 'common.unknownError', values };
+  return { status: 'error', message: dbErrorKey(kind), values };
 }
 
 export async function updateProfile(_prev: FormState, form: FormData): Promise<FormState> {

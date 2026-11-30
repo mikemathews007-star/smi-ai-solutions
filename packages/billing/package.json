@@ -1,0 +1,11 @@
+{
+  "name": "@platform/billing",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Subscription plans, entitlements and billing providers (Stripe, simulated). Prices and currencies come from data, never code.",
+  "exports": { ".": "./src/index.ts", "./stripe": "./src/stripe.ts" },
+  "scripts": { "typecheck": "tsc --noEmit", "test": "vitest run" },
+  "dependencies": { "stripe": "23.1.0" },
+  "devDependencies": { "typescript": "5.9.3", "vitest": "2.1.9" }
+}

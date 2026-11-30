@@ -10,6 +10,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@platform/billing':
+        specifier: workspace:*
+        version: link:../../packages/billing
       '@platform/brand':
         specifier: workspace:*
         version: link:../../packages/brand
@@ -71,6 +74,19 @@ importers:
       tailwindcss:
         specifier: 4.3.5
         version: 4.3.5
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+      vitest:
+        specifier: 2.1.9
+        version: 2.1.9(@types/node@22.20.7)(lightningcss@1.33.0)
+
+  packages/billing:
+    dependencies:
+      stripe:
+        specifier: 23.1.0
+        version: 23.1.0(@types/node@22.20.7)
+    devDependencies:
       typescript:
         specifier: 5.9.3
         version: 5.9.3
@@ -1152,6 +1168,15 @@ packages:
   std-env@3.10.0:
     resolution: {integrity: sha512-5GS12FdOZNliM5mAOxFRg7Ir0pWz8MdpYm6AY6VPkGpbA7ZzmbzNcBJQ0GPvvyWgcY7QAhCgf9Uy89I03faLkg==}
 
+  stripe@23.1.0:
+    resolution: {integrity: sha512-fVUfMSfTPoukfoV//MUKAx2+YxyKmYaYtnAL9VkfnHfaPNQylFdWZMD+zgUFerI8rjbaiER8Vzj2XEUQ2AhAsQ==}
+    engines: {node: '>=20'}
+    peerDependencies:
+      '@types/node': '>=20'
+    peerDependenciesMeta:
+      '@types/node':
+        optional: true
+
   styled-jsx@5.1.6:
     resolution: {integrity: sha512-qSVyDTeMotdvQYoHWLNGwRFJHC+i+ZvdBRYosOFgC+Wg1vx4frN2/RG/NA7SYqqvKNLf39P2LSRA2pu6n0XYZA==}
     engines: {node: '>= 12.0.0'}
@@ -2083,6 +2108,10 @@ snapshots:
   stackback@0.0.2: {}
 
   std-env@3.10.0: {}
+
+  stripe@23.1.0(@types/node@22.20.7):
+    optionalDependencies:
+      '@types/node': 22.20.7
 
   styled-jsx@5.1.6(react@19.1.10):
     dependencies:

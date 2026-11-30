@@ -5,7 +5,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { can, getAppContext } from '@/lib/context';
-import { classifyDbError, withUser } from '@/lib/db';
+import { classifyDbError, dbErrorKey, withUser } from '@/lib/db';
 import { type FormState, fieldErrors, formValues } from '@/lib/validation';
 
 const UUID = /^[0-9a-f-]{36}$/;
@@ -58,7 +58,7 @@ export async function saveAssumptions(_prev: FormState, form: FormData): Promise
     const kind = classifyDbError(err);
     if (kind === 'invalid') return { status: 'error', fieldErrors: { shipping: ['intel.errors.amount'] }, values: raw };
     if (kind === 'unknown') console.error('save assumptions failed', err);
-    return { status: 'error', message: kind === 'permission' ? 'common.noPermission' : 'common.unknownError', values: raw };
+    return { status: 'error', message: dbErrorKey(kind), values: raw };
   }
   revalidatePath('/', 'layout');
   return { status: 'success', message: 'intel.assumptionsSaved', values: raw };
@@ -114,7 +114,7 @@ export async function submitDiscovery(_prev: FormState, form: FormData): Promise
     if (kind === 'conflict') return { status: 'error', message: 'intel.errors.alreadyShared', values: raw };
     if (kind === 'invalid') return { status: 'error', message: 'intel.errors.observation', values: raw };
     if (kind === 'unknown') console.error('submit discovery failed', err);
-    return { status: 'error', message: kind === 'permission' ? 'common.noPermission' : 'common.unknownError', values: raw };
+    return { status: 'error', message: dbErrorKey(kind), values: raw };
   }
   if (!id) return { status: 'error', message: 'common.unknownError', values: raw };
   revalidatePath('/sourcing', 'layout');

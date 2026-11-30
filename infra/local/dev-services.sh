@@ -55,6 +55,8 @@ SQL
 
   echo "▸ migrations"
   (cd "$ROOT/packages/db" && DATABASE_URL="$DB_URL" node scripts/migrate.mjs)
+  # Plan catalogue (pricing hypotheses; nothing is sold until approved and billing is enabled).
+  (cd "$ROOT/packages/db" && DATABASE_URL="$DB_URL" node scripts/seed-plans.mjs)
 
   # The web server connects as web_app: a login role with NO table privileges of
   # its own. It can only act by switching to anon/authenticated per request, so a
@@ -68,6 +70,8 @@ end \$\$;
 grant anon, authenticated to web_app;
 -- Server-side only: storing marketplace API results in the shared cache.
 grant marketplace_writer to web_app;
+-- Server-side only: billing webhooks and the development billing simulator.
+grant billing_writer to web_app;
 SQL
 
   echo "▸ mailpit"

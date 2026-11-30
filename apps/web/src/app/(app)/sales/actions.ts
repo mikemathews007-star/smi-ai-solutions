@@ -4,7 +4,7 @@ import { decimalToMinor } from '@platform/retail';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { can, getAppContext } from '@/lib/context';
-import { classifyDbError, withUser } from '@/lib/db';
+import { classifyDbError, dbErrorKey, withUser } from '@/lib/db';
 import { storedRates } from '@/lib/fx';
 import { rateDecision, saleSchema } from '@/lib/inventory';
 import { zonedLocalToUtc } from '@/lib/time';
@@ -81,7 +81,7 @@ export async function recordSale(_prev: FormState, form: FormData): Promise<Form
     if (kind === 'conflict') return { status: 'error', fieldErrors: { orderId: ['validation.duplicate'] }, values: raw };
     if (kind === 'invalid') return { status: 'error', fieldErrors: { quantity: ['inv.errors.negative'] }, values: raw };
     if (kind === 'unknown') console.error('record sale failed', err);
-    return { status: 'error', message: kind === 'permission' ? 'common.noPermission' : 'common.unknownError', values: raw };
+    return { status: 'error', message: dbErrorKey(kind), values: raw };
   }
   revalidatePath('/', 'layout');
   redirect(`/sales/${saleId}?notice=sale-saved`);

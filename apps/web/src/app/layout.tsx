@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { getAuthUser } from '@/lib/auth';
 import { withUser } from '@/lib/db';
+import { requestLocale } from '@/lib/request-locale';
 import './globals.css';
 
 const brand = getBrand();
@@ -24,10 +25,10 @@ export const viewport: Viewport = {
   ],
 };
 
-/** The signed-in user's language drives <html lang>; signed-out pages use English. */
+/** The signed-in user's language drives <html lang>; signed-out pages follow the browser (Accept-Language). */
 async function documentLocale(): Promise<{ lang: string; dir: 'ltr' | 'rtl' }> {
   const user = await getAuthUser();
-  if (!user) return { lang: 'en-US', dir: 'ltr' };
+  if (!user) return { lang: await requestLocale(), dir: 'ltr' };
   const row = await withUser(user, (sql) =>
     sql.one<{ locale: string; dir: 'ltr' | 'rtl' }>(
       `select u.locale, l.text_direction as dir from users u join locales l on l.tag = u.locale where u.id = $1`,

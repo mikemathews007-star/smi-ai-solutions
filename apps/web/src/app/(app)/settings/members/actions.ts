@@ -7,7 +7,7 @@ import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { activeBusinessCookie } from '@/lib/cookies';
 import { ACTIVE_BUSINESS_COOKIE, can, getAppContext } from '@/lib/context';
-import { classifyDbError, withUser } from '@/lib/db';
+import { classifyDbError, dbErrorKey, withUser } from '@/lib/db';
 import { type FormState, email, fieldErrors, formValues } from '@/lib/validation';
 
 const ROLES = ['owner', 'admin', 'manager', 'member', 'viewer'] as const;
@@ -60,7 +60,7 @@ export async function inviteMember(_prev: FormState, form: FormData): Promise<Fo
     const kind = classifyDbError(err);
     if (kind === 'conflict') return { status: 'error', fieldErrors: { email: ['team.alreadyInvited'] }, values: raw };
     if (kind === 'unknown') console.error('invite failed', err);
-    return { status: 'error', message: kind === 'permission' ? 'common.noPermission' : 'common.unknownError', values: raw };
+    return { status: 'error', message: dbErrorKey(kind), values: raw };
   }
   revalidatePath('/settings/members');
   return { status: 'success', message: 'team.invitedGeneric', values: {} };
@@ -132,8 +132,9 @@ export async function respondToInvitation(form: FormData): Promise<void> {
       (await sql.one<{ id: string | null }>('select public.respond_to_invitation($1, $2) as id', [id, accept]))?.id ?? null,
     );
   } catch (err) {
-    if (classifyDbError(err) === 'unknown') console.error('respond to invitation failed', err);
-    notice = 'invite-unavailable';
+    const kind = classifyDbError(err);
+    if (kind === 'unknown') console.error('respond to invitation failed', err);
+    notice = kind === 'limit' ? 'invite-limit' : 'invite-unavailable';
   }
   if (businessId) (await cookies()).set(ACTIVE_BUSINESS_COOKIE, businessId, activeBusinessCookie());
   revalidatePath('/', 'layout');

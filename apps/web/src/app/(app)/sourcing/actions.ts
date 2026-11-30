@@ -3,7 +3,7 @@
 import { decimalToMinor, recognizeGtin } from '@platform/retail';
 import { redirect } from 'next/navigation';
 import { can, getAppContext } from '@/lib/context';
-import { classifyDbError, withUser } from '@/lib/db';
+import { classifyDbError, dbErrorKey, withUser } from '@/lib/db';
 import { supportedMarkets } from '@/lib/retail';
 import { addStoreSchema, recordPriceSchema, resolveCode } from '@/lib/sourcing';
 import { zonedLocalToUtc } from '@/lib/time';
@@ -117,7 +117,7 @@ export async function recordPrice(_prev: FormState, form: FormData): Promise<For
     if (err instanceof FieldError) return { status: 'error', fieldErrors: { [err.field]: [err.key] }, values: raw };
     const kind = classifyDbError(err);
     if (kind === 'unknown') console.error('record price failed', err);
-    return { status: 'error', message: kind === 'permission' ? 'common.noPermission' : 'common.unknownError', values: raw };
+    return { status: 'error', message: dbErrorKey(kind), values: raw };
   }
   redirect(`/sourcing/products/${productId}?notice=price-recorded`);
 }
@@ -164,7 +164,7 @@ export async function addStore(_prev: FormState, form: FormData): Promise<FormSt
     if (err instanceof FieldError) return { status: 'error', fieldErrors: { [err.field]: [err.key] }, values: raw };
     const kind = classifyDbError(err);
     if (kind === 'unknown') console.error('add store failed', err);
-    return { status: 'error', message: kind === 'permission' ? 'common.noPermission' : 'common.unknownError', values: raw };
+    return { status: 'error', message: dbErrorKey(kind), values: raw };
   }
   redirect('/sourcing/stores?notice=store-added');
 }

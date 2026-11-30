@@ -1,5 +1,5 @@
 import { type Page, expect, test } from '@playwright/test';
-import { PASSWORD, completeOnboarding, confirmEmail, expectNoHorizontalScroll, newOnboardedUser, signUp, uniqueEmail } from './helpers';
+import { PASSWORD, completeOnboarding, confirmEmail, expectNoHorizontalScroll, newOnboardedUser, signUp, startTrial, uniqueEmail } from './helpers';
 import { syntheticUpc } from './sourcing-helpers';
 
 // All amounts are synthetic test data.
@@ -28,6 +28,7 @@ async function recordPurchase(page: Page) {
 test.describe('inventory and business management', () => {
   test('purchases → landed cost → listing → sales → realized profit, kept apart from projections', async ({ page }) => {
     await newOnboardedUser(page, 'inv');
+    await startTrial(page); // advanced reports are a paid-plan feature
     await page.goto('/inventory');
     await expect(page.getByText('No inventory yet')).toBeVisible();
 
@@ -160,6 +161,7 @@ test.describe('inventory and business management', () => {
 
   test('teams: invite, role-based access, role change and removal', async ({ page, browser }, info) => {
     await newOnboardedUser(page, 'boss', { business: 'Boss Resale Co' });
+    await startTrial(page); // the Free plan is single-user
     await recordPurchase(page);
 
     const email = uniqueEmail('teammate');

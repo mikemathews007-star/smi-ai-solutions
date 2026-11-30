@@ -5,6 +5,9 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardBody, CardHeader } from '@/components/ui/card';
 import { PageHeader, StatCard } from '@/components/ui/misc';
 import { loadReport } from '@/lib/business-data';
+import { loadEntitlements } from '@/lib/billing';
+import { withUser } from '@/lib/db';
+import { ButtonLink } from '@/components/ui/button';
 import { can, requireOnboarded } from '@/lib/context';
 import { formatMoney } from '@/lib/format';
 import { PERIODS, parsePeriod } from '@/lib/inventory';
@@ -18,6 +21,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
   const k = m.reports;
   const period = parsePeriod((await searchParams).period);
   const r = await loadReport(ctx, period, can(ctx, 'purchases.read'));
+  const advanced = (await withUser(ctx.user, (sql) => loadEntitlements(sql, ctx.active.businessId))).entitlements.features.advanced_reports;
   const money = (v: bigint) => formatMoney(v, r.currency, r.minorUnit, ctx.locale);
   const pct = (b: number | null) => (b === null ? '—' : `${(b / 100).toFixed(1)}%`);
   const notes = [
@@ -65,6 +69,8 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
         ) : null}
       </section>
 
+      {advanced ? (
+        <>
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <Card aria-labelledby="best-title">
           <CardHeader title={<span id="best-title">{k.bestTitle}</span>} description={k.bestSubtitle} />
@@ -141,6 +147,13 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
         )}
         {r.projected.missingRate ? <p className="mt-2 text-xs text-muted">{format(k.projectedExcluded, { count: r.projected.missingRate })}</p> : null}
       </section>
+        </>
+      ) : (
+        <Card className="mt-6" data-testid="advanced-locked">
+          <CardHeader title={m.billing.features.advanced_reports} description={m.billing.upgradeFor} />
+          <CardBody><ButtonLink href="/settings/billing" variant="secondary">{m.billing.seePlans}</ButtonLink></CardBody>
+        </Card>
+      )}
     </>
   );
 }

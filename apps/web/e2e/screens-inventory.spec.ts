@@ -1,6 +1,6 @@
 // Opt-in visual tour: SCREENSHOTS=1 pnpm test:e2e e2e/screens-inventory.spec.ts
 import { expect, test } from '@playwright/test';
-import { newOnboardedUser } from './helpers';
+import { newOnboardedUser, startTrial } from './helpers';
 import { syntheticUpc } from './sourcing-helpers';
 
 test.skip(!process.env.SCREENSHOTS, 'set SCREENSHOTS=1 to capture screens');
@@ -8,6 +8,7 @@ test.skip(!process.env.SCREENSHOTS, 'set SCREENSHOTS=1 to capture screens');
 test('capture inventory and reports', async ({ page }, info) => {
   const dir = `test-results/screens/${info.project.name}`;
   await newOnboardedUser(page, 'invshots', { name: 'Jordan Rivera', business: 'Rivera Flips' });
+  await startTrial(page);
   await page.goto('/inventory/purchases/new');
   await page.getByLabel(/^Retailer/).selectOption({ label: 'The Home Depot' });
   const one = page.locator('[data-line="0"]');

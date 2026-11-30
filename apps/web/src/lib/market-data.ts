@@ -18,6 +18,7 @@ import { callsToday } from '@platform/marketplace/pg';
 import { getEnv } from '@/lib/env';
 import { type DbUser, withServerClient, withUser } from '@/lib/db';
 import { ebay } from '@/lib/marketplace';
+import { marketLookupCap } from '@/lib/billing';
 
 export interface MarketplaceRow {
   id: string;
@@ -247,7 +248,8 @@ export async function loadMarketData(user: DbUser, businessId: string, productId
   let callsLeft: number | null = null;
   if (adapter.configured) {
     const used = await withServerClient((c) => callsToday(c, businessId, 'ebay'));
-    callsLeft = Math.max(0, env.EBAY_DAILY_CALLS_PER_BUSINESS - used);
+    const cap = await withUser(user, (sql) => marketLookupCap(sql, businessId, env.EBAY_DAILY_CALLS_PER_BUSINESS));
+    callsLeft = Math.max(0, cap - used);
   }
 
   return {

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { PASSWORD, adminQuery, expectNoHorizontalScroll, newOnboardedUser, openNav, signIn } from './helpers';
+import { PASSWORD, adminQuery, expectNoHorizontalScroll, newOnboardedUser, openNav, signIn, startTrial } from './helpers';
 
 test.describe('dashboard', () => {
   test('shows real, empty figures and the setup checklist — no sample data', async ({ page }) => {
@@ -150,6 +150,7 @@ test.describe('authorization', () => {
   test('a viewer sees the business but cannot change its settings', async ({ page, browser }) => {
     const owner = await browser.newPage();
     const ownerEmail = await newOnboardedUser(owner, 'owner', { business: 'Shared Shop' });
+    await startTrial(owner); // a second member needs a paid plan
     await owner.close();
 
     const viewerEmail = await newOnboardedUser(page, 'viewer', { business: 'Viewer Own' });

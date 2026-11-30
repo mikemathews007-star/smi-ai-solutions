@@ -1,0 +1,52 @@
+{
+  "_comment": [
+    "Plan catalogue: PRICING HYPOTHESES proposed by the owner, not approved prices.",
+    "Prices without approvedAt are never sold by live billing.",
+    "Only USD prices were proposed. No other currency is listed: local prices (GBP, CAD, AUD, EUR) need an owner decision and are NOT derived by exchange rate.",
+    "Limits and features below are proposals for review. null = unlimited.",
+    "Stripe price ids are added after creating products/prices in the Stripe dashboard (test mode first)."
+  ],
+  "plans": [
+    {
+      "code": "free",
+      "name": "Free",
+      "description": "Track sourcing and a small inventory on your own.",
+      "isDefault": true,
+      "trialDays": 0,
+      "sortOrder": 10,
+      "limits": { "members": 1, "active_lots": 50, "watchlist_items": 10, "saved_calculations": 10, "market_refreshes_per_day": 5 },
+      "features": { "community_sharing": false, "advanced_reports": false },
+      "prices": [{ "currency": "USD", "interval": "month", "amount": "0.00" }]
+    },
+    {
+      "code": "starter",
+      "name": "Starter",
+      "description": "For part-time resellers.",
+      "trialDays": 14,
+      "sortOrder": 20,
+      "limits": { "members": 2, "active_lots": 500, "watchlist_items": 100, "saved_calculations": 200, "market_refreshes_per_day": 50 },
+      "features": { "community_sharing": true, "advanced_reports": false },
+      "prices": [{ "currency": "USD", "interval": "month", "amount": "19.00" }]
+    },
+    {
+      "code": "pro",
+      "name": "Pro",
+      "description": "For full-time resellers.",
+      "trialDays": 14,
+      "sortOrder": 30,
+      "limits": { "members": 5, "active_lots": 5000, "watchlist_items": 1000, "saved_calculations": null, "market_refreshes_per_day": 250 },
+      "features": { "community_sharing": true, "advanced_reports": true },
+      "prices": [{ "currency": "USD", "interval": "month", "amount": "49.00" }]
+    },
+    {
+      "code": "business",
+      "name": "Business",
+      "description": "For teams and multi-store operations.",
+      "trialDays": 14,
+      "sortOrder": 40,
+      "limits": { "members": 15, "active_lots": null, "watchlist_items": null, "saved_calculations": null, "market_refreshes_per_day": 1000 },
+      "features": { "community_sharing": true, "advanced_reports": true },
+      "prices": [{ "currency": "USD", "interval": "month", "amount": "99.00" }]
+    }
+  ]
+}

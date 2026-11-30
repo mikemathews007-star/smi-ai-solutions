@@ -1,6 +1,6 @@
 # Database Design
 
-Status: **implemented and tested** (`packages/db`, migrations 0001–0014, 139 passing tests on PostgreSQL 16).
+Status: **implemented and tested** (`packages/db`, migrations 0001–0015, 145 passing tests on PostgreSQL 16).
 Target: PostgreSQL ≥ 15, compatible with Supabase.
 
 ## 1. Principles
@@ -118,6 +118,18 @@ erDiagram
 | `business_sourcing_countries` | Countries a business buys inventory in (read: `business.read`, write: `business.update`) |
 | `business_marketplaces` | Marketplaces a business sells on; one primary; only **active** marketplaces can be chosen (trigger) |
 | `users` insert policy | Profile email must equal the verified email in the JWT claims, so nobody can create a profile under another address |
+
+### Billing and localization — `0015`
+See `BILLING.md`:
+- **Plans and prices:** plans gain `trial_days` and `is_default`; prices gain `approved_at` (null = hypothesis).
+- **Subscriptions:** gain `provider` (stripe/simulated), pending period-end changes and `stripe_schedule_id`.
+- **Billing history:** `billing_invoices`.
+- **Entitlements:** `app.effective_plan()`, `app.plan_limit()`, `app.has_feature()`, `business_usage()` and `business_entitlements()`.
+- **Limits:** limit triggers (`PLN01`) on memberships, invitations, inventory lots, watch items and saved calculations; a community-sharing feature trigger (`PLN02`).
+- **`billing_writer` role:** writes billing tables only.
+- **Locales:** UI locales enabled.
+
+Plans and prices are loaded from `seeds/billing-plans.json` (`scripts/seed-plans.mjs`), not from migrations.
 
 ### Inventory management — `0014`
 See `INVENTORY.md`:

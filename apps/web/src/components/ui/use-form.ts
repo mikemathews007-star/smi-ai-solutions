@@ -1,6 +1,7 @@
 'use client';
 
 import { type FormEvent, startTransition, useActionState, useEffect, useRef } from 'react';
+import { normalizeDecimal } from '@/lib/decimal-input';
 import { type FormState, idle } from '@/lib/validation';
 
 type Action = (prev: FormState, form: FormData) => Promise<FormState>;
@@ -23,7 +24,12 @@ export function useForm(action: Action, opts: { resetOnSuccess?: boolean } = {})
   const onSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const submitter = (e.nativeEvent as SubmitEvent).submitter;
-    const data = new FormData(e.currentTarget, submitter);
+    const raw = new FormData(e.currentTarget, submitter);
+    // Decimal fields: accept the page language's notation (e.g. de-DE "19,98").
+    const lang = document.documentElement.lang || 'en-US';
+    const decimals = new Set(Array.from(e.currentTarget.querySelectorAll<HTMLInputElement>('input[inputmode="decimal"]')).map((i) => i.name));
+    const data = new FormData();
+    for (const [k, v] of raw.entries()) data.append(k, typeof v === 'string' && decimals.has(k) ? normalizeDecimal(v, lang) : v);
     startTransition(() => formAction(data));
   };
   return { state, pending, formProps: { ref, action: formAction, onSubmit, noValidate: true } };

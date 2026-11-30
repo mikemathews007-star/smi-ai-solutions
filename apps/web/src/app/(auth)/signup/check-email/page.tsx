@@ -3,13 +3,14 @@ import Link from 'next/link';
 import { AuthCard } from '@/components/auth/auth-card';
 import { EmailForm } from '@/components/auth/forms';
 import { MailIcon } from '@/components/ui/icons';
+import { requestLocale } from '@/lib/request-locale';
 import { getMessages } from '@/lib/i18n';
 import { resendConfirmation } from '../../actions';
 
 export const metadata: Metadata = { title: 'Check your email' };
 
-export default function CheckEmailPage() {
-  const m = getMessages('en-US');
+export default async function CheckEmailPage() {
+  const m = getMessages(await requestLocale());
   return (
     <AuthCard
       title={m.auth.checkEmailTitle}

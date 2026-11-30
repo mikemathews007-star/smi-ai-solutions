@@ -2,13 +2,14 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { AuthCard } from '@/components/auth/auth-card';
 import { SignupForm } from '@/components/auth/forms';
+import { requestLocale } from '@/lib/request-locale';
 import { getMessages } from '@/lib/i18n';
 import { signUp } from '../actions';
 
 export const metadata: Metadata = { title: 'Create account' };
 
-export default function SignupPage() {
-  const m = getMessages('en-US');
+export default async function SignupPage() {
+  const m = getMessages(await requestLocale());
   return (
     <AuthCard
       title={m.auth.signupTitle}

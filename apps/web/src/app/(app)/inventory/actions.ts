@@ -5,7 +5,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { can, getAppContext } from '@/lib/context';
-import { type Sql, classifyDbError, withUser } from '@/lib/db';
+import { type Sql, classifyDbError, dbErrorKey, withUser } from '@/lib/db';
 import { storedRates } from '@/lib/fx';
 import { CONDITIONS, parseLines, purchaseSchema, rateDecision, readLines } from '@/lib/inventory';
 import { supportedMarkets } from '@/lib/retail';
@@ -134,7 +134,7 @@ export async function recordPurchase(_prev: FormState, form: FormData): Promise<
     if (err instanceof FieldError) return { status: 'error', fieldErrors: { [err.field]: [err.key] }, values: raw };
     const kind = classifyDbError(err);
     if (kind === 'unknown') console.error('record purchase failed', err);
-    return { status: 'error', message: kind === 'permission' ? 'common.noPermission' : 'common.unknownError', values: raw };
+    return { status: 'error', message: dbErrorKey(kind), values: raw };
   }
   revalidatePath('/', 'layout');
   redirect(`/inventory/purchases/${purchaseId}?notice=purchase-recorded`);
@@ -167,7 +167,7 @@ export async function saveLot(_prev: FormState, form: FormData): Promise<FormSta
     const kind = classifyDbError(err);
     if (kind === 'conflict') return { status: 'error', fieldErrors: { ownSku: ['validation.duplicate'] }, values: raw };
     if (kind === 'unknown') console.error('save lot failed', err);
-    return { status: 'error', message: kind === 'permission' ? 'common.noPermission' : 'common.unknownError', values: raw };
+    return { status: 'error', message: dbErrorKey(kind), values: raw };
   }
   revalidatePath('/inventory', 'layout');
   return { status: 'success', message: 'inv.detailsSaved', values: raw };
@@ -202,7 +202,7 @@ export async function adjustStock(_prev: FormState, form: FormData): Promise<For
     const kind = classifyDbError(err);
     if (kind === 'invalid') return { status: 'error', fieldErrors: { delta: ['inv.errors.negative'] }, values: raw };
     if (kind === 'unknown') console.error('adjust stock failed', err);
-    return { status: 'error', message: kind === 'permission' ? 'common.noPermission' : 'common.unknownError', values: raw };
+    return { status: 'error', message: dbErrorKey(kind), values: raw };
   }
   revalidatePath('/', 'layout');
   return { status: 'success', message: 'inv.adjusted' };
@@ -254,7 +254,7 @@ export async function saveListing(_prev: FormState, form: FormData): Promise<For
     if (err instanceof FieldError) return { status: 'error', fieldErrors: { [err.field]: [err.key] }, values: raw };
     const kind = classifyDbError(err);
     if (kind === 'unknown') console.error('save listing failed', err);
-    return { status: 'error', message: kind === 'permission' ? 'common.noPermission' : 'common.unknownError', values: raw };
+    return { status: 'error', message: dbErrorKey(kind), values: raw };
   }
   revalidatePath('/', 'layout');
   return { status: 'success', message: 'inv.listingSaved', values: raw };

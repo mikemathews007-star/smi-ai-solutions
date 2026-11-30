@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { AuthCard } from '@/components/auth/auth-card';
 import { LoginForm } from '@/components/auth/forms';
 import { Alert } from '@/components/ui/alert';
+import { requestLocale } from '@/lib/request-locale';
 import { getMessages } from '@/lib/i18n';
 import { resolveNotice } from '@/lib/notices';
 import { safeNextPath } from '@/lib/redirects';
@@ -12,7 +13,7 @@ export const metadata: Metadata = { title: 'Sign in' };
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const sp = await searchParams;
-  const m = getMessages('en-US');
+  const m = getMessages(await requestLocale());
   const notice = resolveNotice(sp.notice, m);
   const next = sp.next ? safeNextPath(sp.next) : undefined;
   return (

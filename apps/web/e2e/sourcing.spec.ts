@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { rand, recordPrice, syntheticUpc } from './sourcing-helpers';
-import { adminQuery, expectNoHorizontalScroll, newOnboardedUser } from './helpers';
+import { adminQuery, expectNoHorizontalScroll, newOnboardedUser, startTrial } from './helpers';
 
 test.describe('sourcing — Home Depot', () => {
   test('record a price from a product link; inventory is labelled unavailable', async ({ page }) => {
@@ -46,7 +46,7 @@ test.describe('sourcing — Home Depot', () => {
   test('validates codes, names, prices and times', async ({ page }) => {
     await newOnboardedUser(page, 'srcval');
     await recordPrice(page, { code: 'not a code', price: '1' }, false);
-    await expect(page.getByText('couldn’t recognise this code')).toBeVisible();
+    await expect(page.getByText('couldn’t recognize this code')).toBeVisible();
     await expect(page.getByLabel('Product link or number')).toHaveValue('not a code');
 
     await recordPrice(page, { code: rand(9), price: '12,50' }, false);
@@ -133,6 +133,7 @@ test.describe('sourcing — Home Depot', () => {
   test('viewers can look but not record', async ({ page, browser }) => {
     const owner = await browser.newPage();
     const ownerEmail = await newOnboardedUser(owner, 'src-owner', { business: 'Sourcing Shared' });
+    await startTrial(owner); // a second member needs a paid plan
     await owner.close();
     const viewerEmail = await newOnboardedUser(page, 'src-viewer');
     await adminQuery(

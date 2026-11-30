@@ -58,6 +58,9 @@ export async function completeOnboarding(page: Page, input: OnboardingInput = {}
   if (input.timezone) await page.getByLabel('Time zone', { exact: true }).selectOption(input.timezone);
   if (input.kind) await page.getByLabel(input.kind).check();
   await page.getByLabel('Business name').fill(input.business ?? 'Test Resale Co');
+  // Outside the US no marketplace is preselected (only eBay US is available today).
+  const ebayUs = page.getByRole('checkbox', { name: /eBay United States/ });
+  if (!(await ebayUs.isChecked())) await ebayUs.check();
   await page.getByRole('button', { name: 'Finish setup' }).click();
   await expect(page).toHaveURL(/\/dashboard/);
 }
@@ -101,4 +104,11 @@ export async function adminQuery<T = Record<string, unknown>>(sql: string, param
   } finally {
     await client.end();
   }
+}
+
+/** Starts a free trial of a paid plan through the (simulated) billing page. */
+export async function startTrial(page: Page, plan = 'Pro') {
+  await page.goto('/settings/billing');
+  await page.locator(`[data-plan="${plan.toLowerCase()}"]`).getByRole('button', { name: /free trial/ }).click();
+  await expect(page.getByText('Your free trial has started.')).toBeVisible();
 }

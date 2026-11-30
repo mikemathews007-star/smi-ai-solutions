@@ -1,5 +1,5 @@
 import { type Page, expect, test } from '@playwright/test';
-import { expectNoHorizontalScroll, newOnboardedUser } from './helpers';
+import { expectNoHorizontalScroll, newOnboardedUser, startTrial } from './helpers';
 import { rand, recordPrice, syntheticUpc } from './sourcing-helpers';
 
 // Uses the TEST-ONLY eBay stand-in (synthetic listings). Prices are synthetic.
@@ -96,6 +96,7 @@ test.describe('sourcing intelligence', () => {
 
   test('community discoveries: shared anonymously, alert watchers, verified by other businesses', async ({ page, browser }, info) => {
     await newOnboardedUser(page, 'submitter', { business: 'Submitter Business Ltd' });
+    await startTrial(page); // community sharing is a paid-plan feature
     const item = await newItem(page, '42.00');
 
     // A second, unrelated business watches the product (community alerts on).

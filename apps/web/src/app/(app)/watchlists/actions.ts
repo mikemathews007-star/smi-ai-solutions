@@ -5,7 +5,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { can, getAppContext } from '@/lib/context';
-import { classifyDbError, withUser } from '@/lib/db';
+import { classifyDbError, dbErrorKey, withUser } from '@/lib/db';
 import { type FormState, fieldErrors, formValues } from '@/lib/validation';
 
 const UUID = /^[0-9a-f-]{36}$/;
@@ -32,7 +32,7 @@ export async function createWatchlist(_prev: FormState, form: FormData): Promise
   } catch (err) {
     const kind = classifyDbError(err);
     if (kind === 'unknown') console.error('create watchlist failed', err);
-    return { status: 'error', message: kind === 'permission' ? 'common.noPermission' : 'common.unknownError', values: raw };
+    return { status: 'error', message: dbErrorKey(kind), values: raw };
   }
   revalidatePath('/watchlists');
   return { status: 'success', message: 'watch.created' };
@@ -69,7 +69,7 @@ export async function addWatch(_prev: FormState, form: FormData): Promise<FormSt
     if (kind === 'conflict') return { status: 'error', message: 'watch.duplicate', values: raw };
     if (kind === 'invalid') return { status: 'error', fieldErrors: { target: ['intel.errors.target'] }, values: raw };
     if (kind === 'unknown') console.error('add watch failed', err);
-    return { status: 'error', message: kind === 'permission' ? 'common.noPermission' : 'common.unknownError', values: raw };
+    return { status: 'error', message: dbErrorKey(kind), values: raw };
   }
   revalidatePath('/watchlists');
   return { status: 'success', message: 'watch.added' };

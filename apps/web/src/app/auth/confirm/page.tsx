@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { AuthCard } from '@/components/auth/auth-card';
 import { Monogram } from '@/components/ui/misc';
 import { SubmitButton } from '@/components/ui/submit-button';
+import { requestLocale } from '@/lib/request-locale';
 import { getMessages } from '@/lib/i18n';
 import { verifyEmailLink } from '../../(auth)/actions';
 
@@ -11,7 +12,7 @@ export const metadata: Metadata = { title: 'Confirm' };
 // Landing page for emailed links. Verification happens on button press (POST).
 export default async function ConfirmPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const { token_hash: tokenHash = '', type = '' } = await searchParams;
-  const m = getMessages('en-US');
+  const m = getMessages(await requestLocale());
   const brand = getBrand();
   const recovery = type === 'recovery';
   return (

@@ -45,6 +45,10 @@ export default defineConfig({
         EBAY_API_BASE_URL: 'http://127.0.0.1:3199',
         MARKETPLACE_HASH_KEY: 'e2e-hash-key-0123456789',
         EBAY_REFRESH_MIN_AGE_MINUTES: '1',
+        // Development billing simulator: no payment provider, no money moves.
+        BILLING_MODE: 'simulated',
+        // `next start` runs with NODE_ENV=production; the test server is a staging-like environment.
+        BILLING_ALLOW_SIMULATED_IN_PRODUCTION: 'yes',
       },
     },
   ],

@@ -4,7 +4,7 @@ import { CalcError, calculate, formatDecimal, sensitivity } from '@platform/prof
 import { redirect } from 'next/navigation';
 import { calcFormSchema, toCalcInput } from '@/lib/calculator-form';
 import { can, getAppContext } from '@/lib/context';
-import { classifyDbError, withUser } from '@/lib/db';
+import { classifyDbError, dbErrorKey, withUser } from '@/lib/db';
 import { storedRates } from '@/lib/fx';
 import type { FormState } from '@/lib/validation';
 
@@ -85,7 +85,7 @@ export async function saveCalculation(_prev: FormState, form: FormData): Promise
     if ((err as { formErrors?: unknown }).formErrors || err instanceof CalcError) return { status: 'error', message: 'calc.errorsTitle' };
     const kind = classifyDbError(err);
     if (kind === 'unknown') console.error('save calculation failed', err);
-    return { status: 'error', message: kind === 'permission' ? 'common.noPermission' : 'common.unknownError' };
+    return { status: 'error', message: dbErrorKey(kind) };
   }
   redirect(`/calculator/${id}`);
 }

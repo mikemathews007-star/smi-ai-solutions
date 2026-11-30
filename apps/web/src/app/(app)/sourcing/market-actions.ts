@@ -7,10 +7,11 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { can, getAppContext } from '@/lib/context';
-import { classifyDbError, withServerClient, withUser } from '@/lib/db';
+import { classifyDbError, dbErrorKey, withServerClient, withUser } from '@/lib/db';
 import { getEnv } from '@/lib/env';
 import { LISTING_TTL_MS, ebay } from '@/lib/marketplace';
 import { zonedLocalToUtc } from '@/lib/time';
+import { marketLookupCap } from '@/lib/billing';
 import { type FormState, fieldErrors, formValues } from '@/lib/validation';
 
 const UUID = /^[0-9a-f-]{36}$/;
@@ -66,7 +67,8 @@ export async function refreshMarket(form: FormData): Promise<void> {
     redirect(back('market-fresh'));
   }
   const used = await withServerClient((c) => callsToday(c, active.businessId, 'ebay'));
-  if (used >= env.EBAY_DAILY_CALLS_PER_BUSINESS) redirect(back('market-quota'));
+  const cap = await withUser(ctx.user, (sql) => marketLookupCap(sql, active.businessId, env.EBAY_DAILY_CALLS_PER_BUSINESS));
+  if (used >= cap) redirect(back('market-quota'));
 
   const calls: IntegrationLogEntry[] = [];
   const result = await adapter.searchActive(
@@ -175,7 +177,7 @@ export async function recordSale(_prev: FormState, form: FormData): Promise<Form
     const kind = classifyDbError(err);
     if (kind === 'conflict') return { status: 'error', fieldErrors: { orderId: ['market.saleErrors.duplicate'] }, values: raw };
     if (kind === 'unknown') console.error('record sale failed', err);
-    return { status: 'error', message: kind === 'permission' ? 'common.noPermission' : 'common.unknownError', values: raw };
+    return { status: 'error', message: dbErrorKey(kind), values: raw };
   }
   redirect(`/sourcing/products/${d.productId}/market?mp=${d.marketplaceId}&notice=sale-recorded`);
 }
@@ -230,7 +232,7 @@ export async function saveFeeProfile(_prev: FormState, form: FormData): Promise<
     const kind = classifyDbError(err);
     if (kind === 'invalid') return { status: 'error', fieldErrors: { fvfRate: ['market.rateInvalid'] }, values: raw };
     if (kind === 'unknown') console.error('save fees failed', err);
-    return { status: 'error', message: kind === 'permission' ? 'common.noPermission' : 'common.unknownError', values: raw };
+    return { status: 'error', message: dbErrorKey(kind), values: raw };
   }
   revalidatePath('/', 'layout');
   return { status: 'success', message: 'market.feesSaved', values: raw };

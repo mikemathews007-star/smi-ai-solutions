@@ -1,6 +1,6 @@
 // Opt-in visual tour: SCREENSHOTS=1 pnpm test:e2e e2e/screens-intel.spec.ts
 import { expect, test } from '@playwright/test';
-import { newOnboardedUser } from './helpers';
+import { newOnboardedUser, startTrial } from './helpers';
 import { rand, recordPrice, syntheticUpc } from './sourcing-helpers';
 
 test.skip(!process.env.SCREENSHOTS, 'set SCREENSHOTS=1 to capture screens');
@@ -8,6 +8,7 @@ test.skip(!process.env.SCREENSHOTS, 'set SCREENSHOTS=1 to capture screens');
 test('capture sourcing intelligence', async ({ page }, info) => {
   const dir = `test-results/screens/${info.project.name}`;
   await newOnboardedUser(page, 'ishots', { name: 'Jordan Rivera', business: 'Rivera Flips' });
+  await startTrial(page);
   await page.goto('/settings/fees');
   await page.getByLabel('Final value fee (%)').fill('13.25');
   await page.getByLabel('Per-order fee (USD)').fill('0.40');

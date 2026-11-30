@@ -3,10 +3,11 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Monogram } from '@/components/ui/misc';
 import { format, getMessages } from '@/lib/i18n';
+import { requestLocale } from '@/lib/request-locale';
 
-export default function AuthLayout({ children }: { children: ReactNode }) {
+export default async function AuthLayout({ children }: { children: ReactNode }) {
   const brand = getBrand();
-  const m = getMessages('en-US');
+  const m = getMessages(await requestLocale());
   return (
     <div className="flex min-h-dvh flex-col px-4 pt-[max(env(safe-area-inset-top),1.5rem)] pb-6">
       <header className="mx-auto w-full max-w-md">

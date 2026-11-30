@@ -80,10 +80,22 @@ export async function withServerClient<T>(fn: (client: pg.PoolClient) => Promise
 }
 
 /** Maps PostgreSQL errors to safe, user-facing categories. */
-export function classifyDbError(err: unknown): 'permission' | 'conflict' | 'invalid' | 'unknown' {
+export type DbErrorKind = 'permission' | 'conflict' | 'invalid' | 'limit' | 'feature' | 'unknown';
+
+export function classifyDbError(err: unknown): DbErrorKind {
   const code = (err as { code?: string } | null)?.code;
+  if (code === 'PLN01') return 'limit';                       // plan limit reached (0015)
+  if (code === 'PLN02') return 'feature';                     // feature not in plan (0015)
   if (code === '42501') return 'permission';                    // insufficient_privilege / RLS
   if (code === '23505' || code === '23P01') return 'conflict';  // unique / exclusion
   if (code && ['23503', '23514', '22P02', '22023', '23502'].includes(code)) return 'invalid';
   return 'unknown';
+}
+
+/** Message key for an error kind not handled more specifically by the caller. */
+export function dbErrorKey(kind: DbErrorKind): string {
+  if (kind === 'permission') return 'common.noPermission';
+  if (kind === 'limit') return 'billing.limitReached';
+  if (kind === 'feature') return 'billing.featureNotInPlan';
+  return 'common.unknownError';
 }
