@@ -1,6 +1,6 @@
 # Database Design
 
-Status: **implemented and tested** (`packages/db`, migrations 0001–0013, 131 passing tests on PostgreSQL 16).
+Status: **implemented and tested** (`packages/db`, migrations 0001–0014, 139 passing tests on PostgreSQL 16).
 Target: PostgreSQL ≥ 15, compatible with Supabase.
 
 ## 1. Principles
@@ -118,6 +118,15 @@ erDiagram
 | `business_sourcing_countries` | Countries a business buys inventory in (read: `business.read`, write: `business.update`) |
 | `business_marketplaces` | Marketplaces a business sells on; one primary; only **active** marketplaces can be chosen (trigger) |
 | `users` insert policy | Profile email must equal the verified email in the JWT claims, so nobody can create a profile under another address |
+
+### Inventory management — `0014`
+See `INVENTORY.md`:
+- **Private products:** `products.owner_business_id`; the read policy is now "shared or own business". Created with `register_private_product()`.
+- **Receiving purchases:** `receive_purchase()` creates lots with landed costs and posts "received" movements.
+- **Listings:** sold out automatically when stock reaches zero.
+- **`sale_profit`:** now marks sales without a full cost basis or exchange rate as incomplete.
+- **Invitations:** `my_invitations()` and `respond_to_invitation()`.
+- **Alerts:** the 0013 watchlist price-drop tie-break fix is shipped here. 0013 itself is left unchanged because applied migrations are immutable.
 
 ### Sourcing intelligence — `0013`
 See `SOURCING.md`:

@@ -19,8 +19,8 @@ test.describe('dashboard', () => {
     await newOnboardedUser(page, 'nav');
     const nav = await openNav(page);
     await expect(nav.getByRole('link', { name: 'Dashboard' })).toHaveAttribute('aria-current', 'page');
-    await expect(nav.getByText('Inventory')).toBeVisible(); // listed but not yet a link
-    await expect(nav.getByRole('link', { name: 'Inventory' })).toHaveCount(0);
+    await expect(nav.getByRole('link', { name: 'Inventory' })).toHaveAttribute('href', '/inventory');
+    await expect(nav.getByRole('link', { name: 'Reports' })).toHaveAttribute('href', '/reports');
     await nav.getByRole('link', { name: 'Settings' }).click();
     await expect(page).toHaveURL(/\/settings\/profile$/);
     if (isMobile) {

@@ -149,6 +149,7 @@ export default async function ProductPage({
           <>
             <ButtonLink href={`/sourcing/products/${id}/market`} variant="secondary">{m.market.open}</ButtonLink>
             {writable ? <ButtonLink href={`/sourcing/record?product=${id}`}>{s.recordAnother}</ButtonLink> : null}
+            {can(ctx, 'purchases.write') && can(ctx, 'inventory.write') ? <ButtonLink href={`/inventory/purchases/new?product=${id}`} variant="secondary">{m.inv.addToInventory}</ButtonLink> : null}
           </>
         }
       />

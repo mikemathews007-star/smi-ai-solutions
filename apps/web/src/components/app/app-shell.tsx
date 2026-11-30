@@ -18,10 +18,11 @@ export function AppShell({ ctx, unread = 0, children }: { ctx: OnboardedContext;
   const m = getMessages(ctx.locale);
   const items: NavItem[] = [
     { label: m.nav.dashboard, icon: 'home', href: '/dashboard' },
+    { label: m.nav.reports, icon: 'chart', href: '/reports' },
     { label: m.nav.sourcing, icon: 'search', href: '/sourcing' },
     { label: m.nav.calculator, icon: 'calculator', href: '/calculator' },
-    { label: m.nav.inventory, icon: 'box' },
-    { label: m.nav.sales, icon: 'tag' },
+    { label: m.nav.inventory, icon: 'box', href: '/inventory' },
+    { label: m.nav.sales, icon: 'tag', href: '/sales' },
     { label: m.nav.watchlists, icon: 'eye', href: '/watchlists' },
     { label: m.nav.settings, icon: 'settings', href: '/settings/profile', match: '/settings' },
     { label: m.nav.businesses, icon: 'building', href: '/businesses' },

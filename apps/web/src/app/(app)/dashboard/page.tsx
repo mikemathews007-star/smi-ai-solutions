@@ -32,7 +32,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const notice = resolveNotice((await searchParams).notice, m);
 
   // Real figures only, read under RLS. A new account shows zeros, never samples.
-  const { stats, sourcing, marketplaces, priced } = await withUser(ctx.user, async (sql) => ({
+  const { stats, sourcing, marketplaces, priced, invitations } = await withUser(ctx.user, async (sql) => ({
     stats: (await sql.one<Stats>(
       `select
          (select coalesce(sum(quantity_on_hand), 0)::int from inventory_items where business_id = $1 and not is_archived) as "inventoryUnits",
@@ -44,6 +44,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       [biz.businessId, biz.baseCurrency],
     ))!,
     sourcing: (await sql.query<{ code: string }>('select country_code as code from business_sourcing_countries where business_id = $1', [biz.businessId])).map((r) => r.code),
+    invitations: (await sql.one<{ n: number }>('select count(*)::int as n from public.my_invitations()'))!.n,
     priced: (await sql.one<{ n: number }>('select count(*)::int as n from product_prices where business_id = $1', [biz.businessId]))!.n,
     marketplaces: await sql.query<{ name: string }>(
       `select mp.name from business_marketplaces bm join marketplaces mp on mp.id = bm.marketplace_id
@@ -69,6 +70,11 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   return (
     <>
       {notice ? <Alert tone={notice.tone} className="mb-6">{notice.text}</Alert> : null}
+      {invitations ? (
+        <Alert tone="info" className="mb-6">
+          {format(m.team.dashboardInvites, { count: invitations })} <Link href="/businesses">{m.team.viewInvites}</Link>
+        </Alert>
+      ) : null}
       <PageHeader
         title={ctx.profile.displayName ? format(d.greeting, { name: ctx.profile.displayName }) : d.greetingNoName}
         description={format(d.subtitle, { business: biz.name })}

@@ -48,6 +48,7 @@ export const CircleIcon = make(['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z']);
 export const ChevronDownIcon = make(['m6 9 6 6 6-6']);
 export const ChevronRightIcon = make(['m9 6 6 6-6 6']);
 export const StoreIcon = make(['M3 9 4.5 4h15L21 9', 'M3 9h18v1a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0V9Z', 'M5 12v8h14v-8', 'M10 20v-5h4v5']);
+export const ChartIcon = make(['M3 3v18h18', 'M7 15l4-4 3 3 5-6']);
 export const BellIcon = make(['M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9', 'M10.3 21a1.94 1.94 0 0 0 3.4 0']);
 export const MailIcon = make(['M3 6h18v12H3z', 'm3 7 9 6 9-6']);
 export const AlertIcon = make(['M12 9v4', 'M12 17h.01', 'M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z']);
