@@ -23,7 +23,8 @@ function contentSecurityPolicy(nonce: string): string {
     `connect-src 'self'${dev ? ' ws:' : ''}`,
     "frame-ancestors 'none'",
     "base-uri 'self'",
-    "form-action 'self'",
+    // Stripe-hosted Checkout and Customer Portal are reached by redirect after a form post (QA-03).
+    "form-action 'self' https://checkout.stripe.com https://billing.stripe.com",
     "object-src 'none'",
     ...(dev ? [] : ['upgrade-insecure-requests']),
   ].join('; ');
@@ -44,6 +45,8 @@ export async function middleware(request: NextRequest) {
   let signedIn = false;
   if (url && key) {
     const supabase = createServerClient(url, key, {
+    // QA-04: the browser never uses Supabase directly, so session cookies are HttpOnly (+ Secure in production).
+    cookieOptions: { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/' },
       cookies: {
         getAll: () => request.cookies.getAll(),
         setAll: (toSet) => {

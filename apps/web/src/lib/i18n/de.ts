@@ -198,6 +198,7 @@ export const de: Messages = {
     roleViewer: 'Betrachter',
     statusActive: 'Aktiv',
     statusInvited: 'Eingeladen',
+    baseCurrencyLocked: 'Die Berichtswährung kann nicht geändert werden, nachdem Einkäufe, Lagerbestand oder Verkäufe erfasst wurden – frühere Beträge wurden in die aktuelle Währung umgerechnet. Legen Sie ein neues Unternehmen an, um in einer anderen Währung zu berichten.',
     statusSuspended: 'Gesperrt',
   },
   businesses: {
@@ -914,6 +915,7 @@ export const de: Messages = {
     lines: 'Artikel',
     landed: 'Einstandspreis je Einheit',
     purchasesHidden: 'Ihre Rolle kann keine Einkaufsbelege sehen.',
+    truncated: 'Es werden die {shown} neuesten von {total} Chargen angezeigt. Die Summen oben umfassen alle {total}. Nutzen Sie die Filter, um ältere Chargen zu finden.',
     lotTitle: 'Lagercharge',
     privateProduct: 'Privat für Ihr Unternehmen (ohne Barcode)',
     details: 'Details',

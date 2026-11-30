@@ -3,3 +3,6 @@ packages:
   - packages/*
 onlyBuiltDependencies:
   - esbuild
+overrides:
+  # Security: GHSA-6g55-p6wh-862q and follow-ups in PostCSS bundled by Next.js 15.5.29
+  postcss: 8.5.32

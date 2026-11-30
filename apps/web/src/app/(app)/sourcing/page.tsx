@@ -81,19 +81,24 @@ export default async function SourcingPage({ searchParams }: { searchParams: Pro
         );
       }
     }
+    // One pass over the business's prices: latest per product plus its count (QA-05:
+    // a per-row count subquery made this page take ~10 s at 6,000 observations).
     const recent = await sql.query<Row>(
-      `select distinct on (pp.product_id) p.id as "productId", p.title, pp.price_minor::text as "priceMinor",
-              pp.currency_code as currency, c.minor_unit as "minorUnit", pp.observed_at as "observedAt", l.name as store,
-              (select count(*)::int from product_prices x where x.product_id = p.id and x.business_id = $1) as observations
-       from product_prices pp join products p on p.id = pp.product_id
-       join currencies c on c.code = pp.currency_code
-       left join retail_locations l on l.id = pp.retail_location_id
-       where pp.business_id = $1
-       order by pp.product_id, pp.observed_at desc`,
+      `with mine as (
+         select pp.product_id, pp.price_minor, pp.currency_code, pp.observed_at, pp.retail_location_id,
+                count(*) over (partition by pp.product_id) as n,
+                row_number() over (partition by pp.product_id order by pp.observed_at desc, pp.created_at desc) as rn
+         from product_prices pp where pp.business_id = $1)
+       select p.id as "productId", p.title, m.price_minor::text as "priceMinor", m.currency_code as currency,
+              c.minor_unit as "minorUnit", m.observed_at as "observedAt", l.name as store, m.n::int as observations
+       from mine m join products p on p.id = m.product_id join currencies c on c.code = m.currency_code
+       left join retail_locations l on l.id = m.retail_location_id
+       where m.rn = 1
+       order by m.observed_at desc
+       limit 20`,
       [biz.businessId],
     );
-    recent.sort((a, b) => b.observedAt!.getTime() - a.observedAt!.getTime());
-    return { matches, results, recent: recent.slice(0, 20) };
+    return { matches, results, recent };
   });
 
   const money = (r: Row) => (r.priceMinor && r.currency ? formatMoney(r.priceMinor, r.currency, r.minorUnit ?? 2, ctx.locale) : '—');

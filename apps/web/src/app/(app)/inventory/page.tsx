@@ -67,18 +67,34 @@ export default async function InventoryPage({ searchParams }: { searchParams: Pr
        order by i.received_at desc limit 300`,
       [biz.businessId, status, listing, location, esc(location), q, esc(q)],
     );
+    // Totals over ALL matching lots, not just the rows shown (QA-06).
+    const totals = (await sql.one<{ lots: number; units: number; value: string; missing: number }>(
+      `select count(*)::int as lots, coalesce(sum(i.quantity_on_hand), 0)::int as units,
+              coalesce(sum(i.quantity_on_hand * i.unit_cost_base_minor) filter (where i.base_currency = $8), 0)::text as value,
+              count(*) filter (where i.quantity_on_hand > 0 and (i.unit_cost_base_minor is null or i.base_currency is distinct from $8))::int as missing
+       from inventory_items i join products p on p.id = i.product_id
+       left join lateral (select * from business_listings b where b.inventory_item_id = i.id order by b.updated_at desc limit 1) bl on true
+       where i.business_id = $1
+         and case $2 when 'in_stock' then i.quantity_on_hand > 0 and not i.is_archived
+                     when 'sold_out' then i.quantity_on_hand = 0 and not i.is_archived
+                     when 'archived' then i.is_archived else true end
+         and ($3 = '' or ($3 = 'none' and bl.id is null) or bl.status::text = $3)
+         and ($4 = '' or i.storage_location ilike $5)
+         and ($6 = '' or p.title ilike $7 or i.own_sku ilike $7)`,
+      [biz.businessId, status, listing, location, esc(location), q, esc(q), biz.baseCurrency],
+    ))!;
     const locations = await sql.query<{ loc: string }>(
       `select distinct storage_location as loc from inventory_items where business_id = $1 and storage_location is not null order by 1 limit 100`,
       [biz.businessId],
     );
     const base = await sql.one<{ minor: number }>('select minor_unit as minor from currencies where code = $1', [biz.baseCurrency]);
-    return { lots, locations, baseMinor: base?.minor ?? 2 };
+    return { lots, totals, locations, baseMinor: base?.minor ?? 2 };
   });
 
   const money = (v: string | bigint, cur: string, unit: number) => formatMoney(v, cur, unit, ctx.locale);
-  const units = data.lots.reduce((a, l) => a + l.onHand, 0);
-  const value = data.lots.reduce((a, l) => a + (l.valueBase ? BigInt(l.valueBase) : 0n), 0n);
-  const missing = data.lots.filter((l) => l.onHand > 0 && l.valueBase === null).length;
+  const units = data.totals.units;
+  const value = BigInt(data.totals.value);
+  const missing = data.totals.missing;
   const canBuy = can(ctx, 'purchases.write') && can(ctx, 'inventory.write');
   const now = Date.now();
   const select = (name: string, label: string, value: string, options: Array<[string, string]>) => (
@@ -115,12 +131,13 @@ export default async function InventoryPage({ searchParams }: { searchParams: Pr
         </form>
       </Card>
 
+      {data.totals.lots > data.lots.length ? <Alert tone="info" className="mb-4">{format(k.truncated, { shown: data.lots.length, total: data.totals.lots })}</Alert> : null}
       {missing ? <Alert tone="warning" className="mb-4">{format(k.missingRate, { count: missing, currency: biz.baseCurrency })}</Alert> : null}
 
       <Card>
         <CardHeader
           title={k.tabStock}
-          description={data.lots.length ? format(k.summary, { units, lots: data.lots.length, value: money(value, biz.baseCurrency, data.baseMinor) }) : undefined}
+          description={data.totals.lots ? format(k.summary, { units, lots: data.totals.lots, value: money(value, biz.baseCurrency, data.baseMinor) }) : undefined}
         />
         {data.lots.length ? (
           <ul className="divide-y divide-border" data-testid="lots">

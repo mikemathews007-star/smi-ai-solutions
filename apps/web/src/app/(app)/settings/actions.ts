@@ -20,6 +20,9 @@ import {
 } from '@/lib/validation';
 
 function failure(err: unknown, values?: Record<string, unknown>): FormState {
+  if ((err as { code?: string } | null)?.code === 'PLN10') {
+    return { status: 'error', fieldErrors: { baseCurrency: ['settings.baseCurrencyLocked'] }, values };
+  }
   const kind = classifyDbError(err);
   if (kind === 'unknown') console.error('settings update failed', err);
   return { status: 'error', message: dbErrorKey(kind), values };

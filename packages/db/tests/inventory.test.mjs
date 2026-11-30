@@ -214,3 +214,20 @@ describe('invitations', () => {
       );
     }));
 });
+
+describe('QA-01 reporting currency', () => {
+  it('can change before records exist, not after', () =>
+    tx(async (db) => {
+      const u = await createUser(db);
+      const b = await createBusiness(db, u);
+      await db.asUser(u);
+      await db.q("update businesses set base_currency = 'CAD' where id = $1", [b]);
+      await db.q(
+        `insert into purchases (business_id, country_code, purchased_at, currency_code, subtotal_minor, created_by)
+         values ($1, 'CA', now(), 'CAD', 1000, $2)`,
+        [b, u],
+      );
+      await db.fails("update businesses set base_currency = 'USD' where id = $1", [b], /reporting currency cannot change/);
+      await db.q("update businesses set name = 'Renamed' where id = $1", [b]);
+    }));
+});

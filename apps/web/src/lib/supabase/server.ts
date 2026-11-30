@@ -12,6 +12,8 @@ export async function createSupabaseServerClient() {
   const cookieStore = await cookies();
   const env = getEnv();
   return createServerClient(env.SUPABASE_URL, env.SUPABASE_ANON_KEY, {
+    // QA-04: the browser never uses Supabase directly, so session cookies are HttpOnly (+ Secure in production).
+    cookieOptions: { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/' },
     cookies: {
       getAll: () => cookieStore.getAll(),
       setAll: (toSet) => {

@@ -195,6 +195,7 @@ export const en = {
     roleViewer: 'Viewer',
     statusActive: 'Active',
     statusInvited: 'Invited',
+    baseCurrencyLocked: 'The reporting currency can’t be changed after purchases, inventory or sales have been recorded — past amounts were converted into the current currency. Create a new business to report in another currency.',
     statusSuspended: 'Suspended',
   },
   businesses: {
@@ -926,6 +927,7 @@ export const en = {
     landed: 'Landed unit cost',
     purchasesHidden: 'Your role cannot see purchase records.',
     // Lot detail
+    truncated: 'Showing the {shown} most recent of {total} lots. Totals above include all {total}. Use the filters to find older lots.',
     lotTitle: 'Inventory lot',
     viewPurchase: 'View purchase',
     privateProduct: 'Private to your business (no barcode)',
